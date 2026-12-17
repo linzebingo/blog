@@ -3,7 +3,7 @@ import '../styles/prose.css';
 import '../styles/article-tools.css';
 import { render, type CollectionEntry } from 'astro:content';
 import Shell from '../components/Shell.astro';
-import { dateLabel, postPath, posts, readingMinutes } from '../lib/blog';
+import { dateLabel, postPath, posts, postTagPath, readingMinutes } from '../lib/blog';
 
 export async function getStaticPaths() {
   const entries = await posts();
@@ -32,7 +32,7 @@ const minutes = readingMinutes(post.body);
         <p class="meta">
           <time datetime={dateLabel(date)}>{dateLabel(date)}</time>
           <span aria-hidden="true">·</span> 约 {minutes} 分钟
-          {tags.length > 0 && <><span aria-hidden="true">·</span> <span class="meta-tags">{tags.join(' / ')}</span></>}
+          {tags.length > 0 && <><span aria-hidden="true">·</span> <span class="meta-tags">{tags.map((tag, i) => <>{i > 0 && <span class="meta-sep" aria-hidden="true">/</span>}<a href={postTagPath(tag)}>{tag}</a></>)}</span></>}
         </p>
       </header>
       {outline.length > 0 && <details class="mobile-outline">

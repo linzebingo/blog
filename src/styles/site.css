@@ -336,8 +336,11 @@ main.home-page { width: 100%; }
 .article-grid article { min-width: 0; }
 .article-header { margin: 0 0 28px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .article-header h1 { font-size: clamp(1.85rem, 3.6vw, 2.55rem); margin: 0 0 12px; line-height: 1.24; }
-.meta span { margin-inline: 5px; }
-.meta-tags { color: var(--accent); margin-inline: 0; }
+.meta > span { margin-inline: 5px; }
+.meta > .meta-tags { margin-inline: 0; }
+.meta-tags a { text-decoration: none; }
+.meta-tags a:hover { color: var(--ink); text-decoration: underline; }
+.meta-sep { margin-inline: 4px; opacity: .55; }
 
 
 /* Archive and about */
