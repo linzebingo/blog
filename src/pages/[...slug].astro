@@ -77,6 +77,12 @@ const minutes = readingMinutes(post.body);
         btn.addEventListener('click', () => copy(pre.textContent || '', btn, '已复制', '复制'));
         wrap.append(pre, btn);
       });
+      doc.querySelectorAll('.prose table').forEach(table => {
+        const wrap = doc.createElement('div');
+        wrap.className = 'table-wrap';
+        table.before(wrap);
+        wrap.append(table);
+      });
       doc.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(h => {
         const a = doc.createElement('a');
         a.className = 'heading-anchor';
@@ -120,6 +126,16 @@ const minutes = readingMinutes(post.body);
         imgs.forEach(img => {
           img.dataset.zoomable = '';
           img.addEventListener('click', () => { full.src = img.currentSrc || img.src; full.alt = img.alt; dlg.showModal(); });
+          const caption = img.alt?.trim();
+          const parent = img.parentElement;
+          if (caption && caption.length > 2 && parent?.tagName === 'P' && parent.childNodes.length === 1) {
+            const fig = doc.createElement('figure');
+            fig.className = 'img-figure';
+            const fc = doc.createElement('figcaption');
+            fc.textContent = caption;
+            parent.replaceWith(fig);
+            fig.append(img, fc);
+          }
         });
       }
     })();
