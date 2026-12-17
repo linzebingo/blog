@@ -1,0 +1,73 @@
+/* Article-only controls; do not ship them on the homepage. */
+.copy-btn {
+  position: absolute; top: 10px; inset-inline-end: 10px;
+  appearance: none; font: 500 .75rem/1 var(--sans); color: var(--muted);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+  padding: 6px 10px; cursor: pointer; opacity: 0;
+}
+.code-wrap:hover .copy-btn, .code-wrap:focus-within .copy-btn, .copy-btn[data-copied] { opacity: 1; }
+.copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+.copy-btn[data-copied] { color: var(--accent); border-color: var(--accent); background: var(--panel); }
+.copy-btn:active { transform: scale(.95); }
+
+/* Image lightbox dialog */
+.img-lightbox {
+  padding: 0; border: 0; background: transparent; max-width: min(92vw, 72rem); max-height: 90svh; overflow: visible;
+}
+.img-lightbox::backdrop { background: rgba(12, 16, 24, .76); backdrop-filter: blur(4px); }
+.img-lightbox img { max-width: 92vw; max-height: 88svh; object-fit: contain; border-radius: 8px; cursor: zoom-out; box-shadow: 0 20px 60px rgba(0, 0, 0, .4); }
+
+/* Source links & symmetrical pager */
+.source-links, .article-pager { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 20px; }
+.source-links { display: flex; flex-wrap: wrap; gap: 16px; align-items: baseline; }
+.source-links span, .article-pager small { color: var(--muted); font-size: .82rem; letter-spacing: .02em; }
+.article-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.article-pager a {
+  display: block; text-decoration: none; padding: 12px 14px; border-radius: 8px;
+  border: 1px solid transparent;
+}
+.article-pager a:hover { background: var(--panel-soft); border-color: var(--line); }
+.article-pager small { display: block; margin-bottom: 4px; }
+.article-pager span { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; line-height: 1.35; }
+.pager-prev { grid-column: 1; text-align: left; }
+.pager-next { grid-column: 2; text-align: right; }
+
+@media (max-width: 620px) {
+  .copy-btn { opacity: .85; }
+  .article-pager { grid-template-columns: 1fr; }
+  .pager-prev, .pager-next { grid-column: auto; text-align: left; }
+}
+
+/* Outline navigation is rendered only on article pages. */
+.desktop-outline { font-size: .83rem; padding-top: 120px; }
+.desktop-outline nav {
+  position: sticky; top: 32px; max-height: calc(100svh - 64px); overflow: auto;
+  border-inline-start: 1px solid var(--line); padding: 0 4px 4px 18px;
+}
+.desktop-outline h2 { font: 600 .86rem/1.35 var(--sans); color: var(--ink); letter-spacing: .02em; margin-bottom: 12px; }
+.desktop-outline li, .mobile-outline li { position: relative; }
+.desktop-outline li + li, .mobile-outline li + li { margin-top: 8px; }
+.desktop-outline a, .mobile-outline a { display: block; text-decoration: none; color: var(--muted); overflow-wrap: anywhere; line-height: 1.45; }
+.desktop-outline a:hover, .mobile-outline a:hover { color: var(--accent); }
+.desktop-outline a[aria-current="location"] { color: var(--accent); font-weight: 500; }
+.desktop-outline a[aria-current="location"]::before {
+  content: ""; position: absolute; inset-inline-start: -19px; top: 2px; bottom: 2px;
+  width: 2px; background: var(--accent); border-radius: 1px;
+}
+.subheading { padding-inline-start: 12px; }
+.subheading a[aria-current="location"]::before { inset-inline-start: -31px; }
+.mobile-outline { display: none; }
+@media (max-width: 860px) {
+  .desktop-outline { display: none; }
+  .mobile-outline {
+    display: block; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 16px; font-size: .88rem; color: var(--muted); background: var(--panel-soft);
+  }
+  .mobile-outline summary { cursor: pointer; padding-block: 4px; font-weight: 500; color: var(--ink); }
+  .mobile-outline ul { margin: 8px 0 8px; padding-inline-start: 1em; }
+  .mobile-outline::details-content {
+    block-size: 0; opacity: 0; overflow: clip;
+    transition: block-size var(--dur-base) var(--ease), opacity var(--dur-base) var(--ease), content-visibility var(--dur-base) allow-discrete;
+  }
+  .mobile-outline[open]::details-content { block-size: auto; opacity: 1; }
+}

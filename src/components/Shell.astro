@@ -3,6 +3,7 @@ import '../styles/site.css';
 import Brand from './Brand.astro';
 import ThemeHead from './ThemeHead.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import TrailBackdrop from './TrailBackdrop.astro';
 import { absolute, name, route, siteDescription } from '../lib/blog';
 interface Props {
   title?: string;
@@ -14,6 +15,7 @@ interface Props {
   layout?: 'wide' | 'reading';
 }
 const { title, description = siteDescription, current, noindex, published, modified, layout = 'wide' } = Astro.props;
+const immersive = current === 'home';
 const pageTitle = title ? title + ' · ' + name : name;
 const canonical = absolute(Astro.url.pathname, Astro.site);
 const socialImage = absolute(route('art/camp.webp'), Astro.site);
@@ -35,6 +37,11 @@ const links = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemeHead />
+    {!immersive && <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonical} />}
@@ -51,9 +58,10 @@ const links = [
     <link rel="icon" href={route('art/traveler.png')} type="image/png" />
     <link rel="alternate" type="application/rss+xml" title={name} href={route('rss.xml')} />
   </head>
-  <body>
+  <body class:list={{ "has-home-banner": immersive }}>
     <a href="#main" class="skip-link">跳到内容</a>
-    <header class="site-header">
+    <header class:list={['site-header', immersive ? 'site-header--home' : 'site-header--compact']}>
+      {!immersive && <TrailBackdrop compact />}
       <div class="wrap header-inner">
         <Brand />
         <div class="header-actions">
@@ -64,10 +72,11 @@ const links = [
         </div>
       </div>
     </header>
-    <main id="main" class:list={['wrap', layout]}>
+    <main id="main" class:list={['wrap', layout, { 'home-page': immersive }]}>
       <slot />
     </main>
     <footer class="wrap site-footer">
+      <span class="footer-note">2018–2026 · 牧羊</span>
       <nav aria-label="订阅与站外链接"><a href={route('rss.xml')}>RSS</a><a href="https://github.com/linzebingo">GitHub</a></nav>
     </footer>
   </body>

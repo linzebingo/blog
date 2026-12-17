@@ -1,27 +1,37 @@
 ---
 import Shell from '../components/Shell.astro';
 import Camp from '../components/Camp.astro';
+import CampBehavior from '../components/CampBehavior.astro';
+import TrailBackdrop from '../components/TrailBackdrop.astro';
 import { dateLabel, postPath, posts, route, siteDescription } from '../lib/blog';
-const latest = (await posts()).slice(0, 6);
+const pageSize = 6;
+const entries = await posts();
+const latest = entries.slice(0, pageSize);
+const hasMore = entries.length > latest.length;
 ---
 <Shell current="home">
-  <section class="hero" aria-labelledby="journal-title">
-    <div class="hero-copy">
-      <h1 id="journal-title">往前走，去看看。</h1>
-      <p>{siteDescription}</p>
+  <section class="hero-stage" aria-labelledby="journal-title">
+    <TrailBackdrop />
+    <div class="wrap hero hero--home">
+      <div class="hero-copy">
+        <h1 id="journal-title">起风了，出发吧。</h1>
+        <p>{siteDescription}</p>
+      </div>
+      <Camp />
     </div>
-    <Camp />
   </section>
-  <section class="latest" aria-labelledby="latest-title">
-    <div class="section-heading"><h2 id="latest-title">最近文章</h2><a href={route('archive/')}>查看归档 →</a></div>
+  <section class="wrap latest" aria-labelledby="latest-title">
+    <h2 id="latest-title">文章</h2>
     <ul class="post-list" role="list">
       {latest.map(post => <li>
-        <time datetime={dateLabel(post.data.date)}>{dateLabel(post.data.date)}</time>
-        <div>
+        <div class="post-list-heading">
           <h3><a href={postPath(post.id)}>{post.data.title}</a></h3>
-          {post.data.description && <p>{post.data.description}</p>}
+          <time datetime={dateLabel(post.data.date)}>{dateLabel(post.data.date)}</time>
         </div>
+        {post.data.description && <p>{post.data.description}</p>}
       </li>)}
     </ul>
+    {hasMore && <a class="post-list-more arrow-link" href={route('archive/')}>全部文章 <span class="arrow" aria-hidden="true">→</span></a>}
   </section>
+  <CampBehavior />
 </Shell>

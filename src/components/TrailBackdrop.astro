@@ -1,0 +1,32 @@
+---
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const starDots = [[13,22], [23,60], [43,30], [51,18], [60,49], [69,23], [84,21], [91,42], [77,63], [37,63]];
+const trailTufts = [[57,234], [144,228], [270,244], [459,239], [773,220], [1280,208], [1376,202]];
+---
+<div class:list={['trail-world', { 'trail-world--compact': compact }]} aria-hidden="true">
+  <svg class="trail-terrain" viewBox="0 0 1440 280" preserveAspectRatio="none" shape-rendering="crispEdges">
+    <path class="trail-ridge" d="M0 155h34v-5h29v-6h35v-6h21v-7h39v-7h36v-6h20v6h33v7h38v6h49v6h32v-5h31v-7h36v-8h33v-8h22v-8h27v7h31v7h31v8h41v7h43v4h33v-5h35v-8h26v-7h31v-5h39v5h39v8h45v7h46v7h44v5h37v-6h36v-9h25v-9h34v-9h32v8h36v9h41v5h48v5h45v-5h28v-10h34v-9h28v-6h22v118H0Z"/>
+    <path class="trail-foothills" d="M0 195h64v-7h44v-6h33v-9h28v-8h26v-8h33v8h38v7h42v9h47v7h48v5h45v-4h45v-10h36v-8h31v-11h38v-10h31v9h33v8h37v7h65v8h49v5h40v-5h24v-7h32v-10h36v-9h35v9h44v8h41v8h48v-4h29v-8h35v-10h31v-12h27v-9h27v9h34v10h31v11h58v-7h54v-10h43v112H0Z"/>
+    <path class="trail-bank" d="M0 230h29v4h27v-3h26v-6h32v-4h34v4h33v8h45v6h45v3h28v-3h49v-5h42v-5h49v2h44v5h49v4h46v-5h50v-7h33v-9h34v-5h39v6h43v9h42v-5h41v-9h48v-7h38v6h41v5h42v3h38v-6h37v-10h30v-5h44v-8h30v2h31v4h33v-5h58v-6h57v-5h37v84H0Z"/>
+    {!compact && <g class="trail-near-grass">
+      {trailTufts.map(([x, y], i) => <g transform={`translate(${x} ${y})`} style={{ '--delay': i % 4 * 205 + 'ms' }}>
+        <path class="trail-grass" d="M-8 0v-6h3v3h3v-10h3v8h3v-5h3v10Z" />
+      </g>)}
+    </g>}
+  </svg>
+  {!compact && <>
+  <div class="trail-stars">
+    {starDots.map(([x, y], i) => <i style={{ '--x': x + '%', '--y': y + '%', '--delay': i % 4 * 180 + 'ms' }}></i>)}
+  </div>
+  <svg class="trail-orb" viewBox="0 0 24 24" shape-rendering="crispEdges">
+    <path class="trail-orb-disk" d="M8 1h8v2h4v3h2v4h1v5h-2v4h-3v2h-4v2H9v-1H5v-3H3v-3H1V8h2V5h3V3h2Z"/>
+    <path class="trail-moon-marks" d="M8 4h5v2h3v3h-2v2h-2V9H9V7H7V5h1Zm10 8h3v3h-2v3h-3v-3h2Zm-9 5h4v4H9v-2H7v-2Z"/>
+    <path class="trail-orb-light" d="M5 8h3v3H6v2H4v-4Zm4-5h4v2H9Z"/>
+  </svg>
+  <svg class="trail-weather" viewBox="0 0 1440 340" preserveAspectRatio="none" shape-rendering="crispEdges">
+    <path class="trail-cloud" d="M544 141h25v-4h26v-4h35v-4h52v4h41v4h57v4H544Zm521-49h35v-3h24v-5h43v4h36v4h41v3h-179Z"/>
+    <path class="trail-wind" d="M236 217h41v-2h30v2h25v2h-96Zm271 53h33v-2h26v2h32v2h-91Zm654-106h37v-2h32v2h17v2h-86Z"/>
+  </svg>
+  </>}
+</div>

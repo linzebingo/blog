@@ -1,32 +1,44 @@
 <meta name="theme-color" content="#f8f4ea" />
 <script is:inline data-blog-theme>
   (() => {
-    const root = document.documentElement;
+    const doc = document;
+    const root = doc.documentElement;
     const scheme = matchMedia('(prefers-color-scheme: dark)');
     const key = 'sword-and-magic-theme';
     let choice;
     let toggle;
     try { choice = localStorage.getItem(key); } catch {}
     if (choice !== 'light' && choice !== 'dark') choice = null;
-    const systemTheme = () => scheme.matches ? 'dark' : 'light';
     const apply = () => {
-      const theme = choice || systemTheme();
-      root.dataset.theme = theme;
-      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111827' : '#f8f4ea';
-      toggle?.setAttribute('aria-pressed', String(theme === 'dark'));
+      const theme = choice || (scheme.matches ? 'dark' : 'light');
+      const dark = theme === 'dark';
+      if (root.dataset.theme !== theme) root.dataset.theme = theme;
+      doc.querySelector('meta[name="theme-color"]').content = dark ? '#111827' : '#f8f4ea';
+      if (toggle) {
+        const label = dark ? '切换到浅色模式' : '切换到夜间模式';
+        toggle.setAttribute('aria-pressed', String(dark));
+        toggle.setAttribute('aria-label', label);
+        toggle.setAttribute('title', label);
+      }
     };
     apply();
     scheme.addEventListener('change', apply);
-    document.addEventListener('DOMContentLoaded', () => {
-      toggle = document.querySelector('[data-theme-toggle]');
-      if (!toggle) return;
-      toggle.addEventListener('click', () => {
-        choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        try { localStorage.setItem(key, choice); } catch {}
+    doc.addEventListener('DOMContentLoaded', () => {
+      toggle = doc.querySelector('[data-theme-toggle]');
+      if (toggle) {
+        toggle.addEventListener('click', () => {
+          choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem(key, choice); } catch {}
+          if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.dataset.themeSwitching = '';
+            doc.startViewTransition(apply).finished.finally(() => { delete root.dataset.themeSwitching; });
+          } else {
+            apply();
+          }
+        });
         apply();
-      });
-      apply();
-      toggle.hidden = false;
+        toggle.hidden = false;
+      }
     }, { once: true });
   })();
 </script>

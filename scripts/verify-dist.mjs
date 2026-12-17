@@ -33,7 +33,16 @@ for (const file of templates) {
   assert.equal(scripts.filter(([, attrs]) => /\bdata-blog-theme\b/.test(attrs)).length, 1, file + ' has exactly one theme bootstrap');
   for (const [, attrs, source] of scripts) {
     if (/type="application\/ld\+json"/.test(attrs)) continue;
-    assert.match(attrs, /\bdata-blog-theme\b/, file + ' may only run the theme bootstrap');
+    if (/\bdata-camp-scene\b/.test(attrs)) {
+      assert.equal(file, join(dist, 'index.html'), 'only the homepage drives the animated scene');
+      assert.ok(gzipSync(source).length < 740, 'home scene inline script must remain under 740 B gzip');
+      continue;
+    }
+    if (/\bdata-blog-reading\b/.test(attrs)) {
+      assert.ok(gzipSync(source).length < 1500, file + ' reading script must remain under 1500 B gzip');
+      continue;
+    }
+    assert.match(attrs, /\bdata-blog-theme\b/, file + ' may only run the theme or reading inline script');
     assert.ok(gzipSync(source).length < 960, file + ' theme script must remain under 960 B gzip');
   }
   for (const [, url] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
@@ -59,16 +68,48 @@ for (const page of paths) {
   }
 }
 assert.match(text('404.html'), /name="robots" content="noindex"/);
+assert.match(text('about/index.html'), /<h1>关于我<\/h1>/);
 assert.ok(text('robots.txt').includes('Sitemap: ' + site + 'sitemap.xml'));
 assert.match(text('jquery-ts-declaration/index.html'), /JQueryStatic/);
 assert.ok(text('debug-gulp-task-in-vscode/index.html').includes('id="第一步：添加配置"'));
 assert.match(text('javascript-number-precision/index.html'), /IEEE754_floating.*\.webp/);
 assert.deepEqual(all.filter(file => /\.m?js$/.test(file)), [join(dist, 'sw.js')], 'only the retired worker endpoint may be a standalone JS file');
 const home = text('index.html');
-assert.match(home, /<h1 id="journal-title">往前走，去看看。<\/h1>/);
+assert.match(home, /<h1 id="journal-title">起风了，出发吧。<\/h1>/);
+assert.match(home, /<h2 id="latest-title">文章<\/h2>/);
+assert.match(home, /<div class="trail-world" aria-hidden="true">/, 'the full-width landscape is decorative');
+assert.match(home, /<header class="site-header site-header--home">/, 'homepage navigation belongs to the banner');
+for (const page of paths.slice(1)) {
+  const subpage = text(page + 'index.html');
+  assert.match(subpage, /<header class="site-header site-header--compact">/, page + ' has the matching narrow header');
+  assert.match(subpage, /class="trail-world trail-world--compact"/, page + ' shares the landscape treatment');
+  assert.doesNotMatch(subpage, /site-header--home|class="camp-pieces"/, page + ' does not render the full homepage scene');
+}
+assert.match(home, /class="traveler-eyes"[^>]+fill="#38271f"/, 'avatar eyes use opaque pixel artwork in both themes');
+assert.match(home, /class="traveler-smile"/, 'interactive sprite uses a quiet smile');
+assert.doesNotMatch(home, /data-scene-toggle/, 'keep playback controls out of the decorative scene');
+assert.doesNotMatch(home, /@view-transition/, 'do not delay returning to the homepage with a page fade');
+assert.ok(home.indexOf('class="post-list"') < home.indexOf('data-camp-scene'), 'render post list before the decorative scene controller');
+assert.doesNotMatch(home, /traveler-pose--swing/, 'no sword-swing pose');
+assert.equal((home.match(/class="camp-piece camp-piece--/g) ?? []).length, 6, 'camp uses distinct texture cutouts instead of a flat poster');
+assert.match(home, /class="camp-slope"/, 'the camp slope extends under the artwork edge');
+assert.match(home, /class="camp-sod">(?:\s*<i><\/i>){3}/, 'carry original turf texture across the slope seam');
+assert.match(home, /class="trail-orb"/, 'the sun or moon is separate from the camp texture');
+assert.match(home, /class="camp-night-fire"/, 'night state has a fire');
+assert.match(home, /class="camp-day-fire"/, 'day state has an ash pile without the flame');
+
+const listing = home.match(/<ul class="post-list"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? '';
+const rows = [...listing.matchAll(/<li>([\s\S]*?)<\/li>/g)];
+const articleCount = (rss.match(/<item>/g) ?? []).length;
+assert.equal(rows.length, Math.min(6, articleCount), 'homepage lists up to six published posts');
+for (const [, row] of rows) {
+  assert.match(row, /<h3><a[^>]+>[\s\S]*?<\/a><\/h3>\s*<time datetime="\d{4}-\d{2}-\d{2}">/, 'title precedes date in reading order');
+}
+assert.equal(/class="post-list-more arrow-link"/.test(home), articleCount > rows.length, 'archive link appears only if more posts exist');
+
 assert.doesNotMatch(home, /像素冒险手[账帐]|牧羊的个人博客/);
-const homeBody = home.split('<body>')[1];
-assert.equal((homeBody.match(/像一场缓慢而长久的冒险。/g) ?? []).length, 1, 'only one introduction in visible content');
+const homeBody = home.split(/<body[^>]*>/)[1];
+assert.equal((homeBody.match(/值得写进冒险日志的奇遇还多着呢。/g) ?? []).length, 1, 'only one introduction in visible content');
 assert.equal((homeBody.match(/剑与魔法/g) ?? []).length, 1, 'only one site wordmark');
 assert.match(home, /class="camp"[^>]*aria-hidden="true"/, 'decorative scene stays out of the accessibility tree');
 const bootstrap = home.match(/<script[^>]*data-blog-theme[^>]*>([\s\S]*?)<\/script>/)[1];
@@ -117,7 +158,40 @@ assert.equal(stored.toggle['aria-pressed'], 'false');
 const noStorage = themeFixture(undefined, false, true);
 noStorage.handlers.click();
 assert.equal(noStorage.root.dataset.theme, 'dark', 'toggle still works with storage disabled');
-const css = all.filter(file => file.endsWith('.css'));
+const sceneSource = home.match(/<script[^>]*data-camp-scene[^>]*>([\s\S]*?)<\/script>/)?.[1];
+assert.ok(sceneSource, 'homepage includes the scene controller');
+let replayScene;
+let playCount = 0;
+const finishedGrass = { animationName: 'trail-grass-sway', currentTime: 3800, play: () => { playCount++; } };
+const incidentalTransition = { currentTime: 50 };
+runInNewContext(sceneSource, {
+  document: {
+    documentElement: {},
+    addEventListener() {},
+    querySelector: () => ({
+      querySelector: () => ({ addEventListener() {} }),
+      classList: { add() {}, contains: () => false },
+      getAnimations: () => [finishedGrass, incidentalTransition],
+    }),
+  },
+  MutationObserver: class {
+    constructor(callback) { replayScene = callback; }
+    observe(_, options) { assert.equal(options.attributeFilter[0], 'data-theme'); }
+  },
+  window: {},
+});
+for (let i = 1; i <= 2; i++) {
+  finishedGrass.currentTime = 3800;
+  replayScene();
+  assert.equal(finishedGrass.currentTime, 0, 'theme switches restart even a finished animation');
+  assert.equal(playCount, i, 'restart on every theme change');
+  assert.equal(incidentalTransition.currentTime, 50, 'do not restart unrelated CSS transitions');
+}
+const css = [...home.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"/g)]
+  .filter(([, href]) => href.startsWith('/'))
+  .map(([, href]) => internalTarget(href));
+assert.ok(css.length > 0, 'homepage budgets include the stylesheets it actually loads');
+for (const file of css) assert.doesNotMatch(readFileSync(file, 'utf8'), /@view-transition\s*\{/, 'do not opt the homepage into cross-document fades again');
 const homeBytes = (art) => Buffer.byteLength(home) + css.reduce((total, file) => total + statSync(file).size, 0) +
   statSync(join(dist, 'art', art)).size + statSync(join(dist, 'art', 'traveler.png')).size;
 for (const variant of ['camp.webp', 'camp-day.webp', 'camp-mobile.webp', 'camp-mobile-day.webp']) {

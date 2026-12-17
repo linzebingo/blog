@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 
 export const name = '剑与魔法';
-export const siteDescription = '记录技术、效率、思考与生活的探索，像一场缓慢而长久的冒险。';
+export const siteDescription = '记录技术、思考与生活里的每一次探索。世界很大，值得写进冒险日志的奇遇还多着呢。';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export function route(path = '') {
@@ -19,6 +19,13 @@ export function postPath(id: string) {
 
 export function dateLabel(date: Date) {
   return date.toISOString().slice(0, 10);
+}
+
+export function readingMinutes(body = '') {
+  const plain = body.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`]*`/g, ' ').replace(/[#>*_\-\[\]()!]/g, ' ');
+  const cjk = (plain.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const latin = (plain.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9]+/g) ?? []).length;
+  return Math.max(1, Math.round(cjk / 380 + latin / 200));
 }
 
 export async function posts() {

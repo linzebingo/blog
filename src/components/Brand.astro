@@ -1,13 +1,17 @@
 ---
 import { name, route } from '../lib/blog';
+const traveler = route('art/traveler.png');
 ---
 <a class="brand" href={route()}>
-  <span class="brand-mark" aria-hidden="true">
-    <img src={route('art/traveler.png')} width="34" height="34" alt="" />
-    <svg class="brand-sword" viewBox="0 0 48 48" fill="none" shape-rendering="crispEdges">
-      <path class="brand-blade" d="M34 30l10-10" stroke="#fff4d5" stroke-width="2"/>
-      <path class="brand-flash" d="M44 14h2v3h3v2h-3v3h-2v-3h-3v-2h3Z" fill="#ffcc81"/>
-    </svg>
-  </span>
+  <svg class="brand-mark" viewBox="0 0 48 48" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true">
+    <path class="traveler-shadow" d="M13 45h24v2h-24Zm5 2h14v1H18Z" fill="currentColor" />
+    <image href={traveler} width="48" height="48" />
+    <path class="traveler-eyes" d="M21 17h2v5h-2Zm6 0h2v5h-2Z" fill="#38271f" />
+    <g class="traveler-smile">
+      <path d="M20 17h3v5h-3Zm6 0h3v5h-3Z" fill="#f2c587"/>
+      <path d="M19 20h2v-1h2v2h-4Zm6 0h2v-1h2v2h-4Zm-2 4h4v1h-4Z" fill="#5b3525"/>
+    </g>
+    <path class="traveler-spark" d="M36 5h1v2h2v1h-2v2h-1V8h-2V7h2Z" fill="currentColor"/>
+  </svg>
   <span class="brand-name">{name}</span>
 </a>

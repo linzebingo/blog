@@ -1,0 +1,34 @@
+<script is:inline data-camp-scene>
+  (() => {
+    const doc = document;
+    const stage = doc.querySelector('.hero-stage');
+    const camp = stage?.querySelector('.camp:not(.compact)');
+    if (!camp) return;
+    let inView = true;
+    const update = () => stage.classList.toggle('is-paused', !inView || doc.hidden);
+    stage.classList.add('is-animated');
+    doc.addEventListener('visibilitychange', update);
+    new MutationObserver(() => {
+      if (stage.classList.contains('is-paused')) return;
+      for (const animation of stage.getAnimations?.({ subtree: true }) ?? []) {
+        if (!animation.animationName) continue;
+        animation.currentTime = 0;
+        animation.play();
+      }
+    }).observe(doc.documentElement, { attributeFilter: ['data-theme'] });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        update();
+      }).observe(stage);
+    }
+    let timer;
+    const stoke = () => {
+      camp.classList.add('is-stoked');
+      clearTimeout(timer);
+      timer = setTimeout(() => camp.classList.remove('is-stoked'), 1200);
+    };
+    camp.addEventListener('pointerenter', stoke);
+    camp.addEventListener('click', stoke);
+  })();
+</script>

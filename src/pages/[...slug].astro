@@ -1,7 +1,8 @@
 ---
+import '../styles/article-tools.css';
 import { render, type CollectionEntry } from 'astro:content';
 import Shell from '../components/Shell.astro';
-import { dateLabel, postPath, posts, route } from '../lib/blog';
+import { dateLabel, postPath, posts, readingMinutes, route } from '../lib/blog';
 
 export async function getStaticPaths() {
   const entries = await posts();
@@ -19,15 +20,17 @@ const { post, older, newer } = Astro.props;
 const { Content, headings } = await render(post);
 const outline = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
 const { title, date, tags, sources, description } = post.data;
+const minutes = readingMinutes(post.body);
 ---
 <Shell title={title} description={description} published={date} layout="reading">
+  <div class="read-progress" aria-hidden="true"></div>
   <div class="article-grid">
     <article>
-      <a class="back" href={route('archive/')}>← 文章归档</a>
+      <a class="back arrow-link arrow-link--back" href={route('archive/')}><span class="arrow" aria-hidden="true">←</span> 文章归档</a>
       <header class="article-header">
         {tags.length > 0 && <p class="eyebrow">{tags.join(' / ')}</p>}
         <h1>{title}</h1>
-        <p class="meta">牧羊 <span aria-hidden="true">·</span> <time datetime={dateLabel(date)}>{dateLabel(date)}</time></p>
+        <p class="meta">牧羊 <span aria-hidden="true">·</span> <time datetime={dateLabel(date)}>{dateLabel(date)}</time> <span aria-hidden="true">·</span> 约 {minutes} 分钟</p>
       </header>
       {outline.length > 0 && <details class="mobile-outline">
         <summary>本文目录</summary>
@@ -38,8 +41,8 @@ const { title, date, tags, sources, description } = post.data;
         <span>也发布于</span>{sources.map(source => <a href={source.url}>{source.name}</a>)}
       </aside>}
       {(newer || older) && <nav class="article-pager" aria-label="相邻文章">
-        {newer && <a href={postPath(newer.id)}><small>较新一篇</small>{newer.data.title}</a>}
-        {older && <a href={postPath(older.id)}><small>较早一篇</small>{older.data.title}</a>}
+        {newer && <a class="pager-prev" href={postPath(newer.id)}><small>← 较新一篇</small><span>{newer.data.title}</span></a>}
+        {older && <a class="pager-next" href={postPath(older.id)}><small>较早一篇 →</small><span>{older.data.title}</span></a>}
       </nav>}
     </article>
     {outline.length > 0 && <aside class="desktop-outline">
@@ -48,4 +51,74 @@ const { title, date, tags, sources, description } = post.data;
       </nav>
     </aside>}
   </div>
+  <script is:inline data-blog-reading>
+    (() => {
+      const doc = document;
+      const copy = (text, el, done, idle) => {
+        navigator.clipboard?.writeText(text).then(() => {
+          el.dataset.copied = '';
+          if (done) el.textContent = done;
+          clearTimeout(el._t);
+          el._t = setTimeout(() => { delete el.dataset.copied; if (idle) el.textContent = idle; }, 1400);
+        }).catch(() => {});
+      };
+      doc.querySelectorAll('.prose pre').forEach(pre => {
+        const wrap = doc.createElement('div');
+        wrap.className = 'code-wrap';
+        pre.before(wrap);
+        const btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-btn';
+        btn.textContent = '复制';
+        btn.setAttribute('aria-label', '复制代码');
+        btn.addEventListener('click', () => copy(pre.textContent || '', btn, '已复制', '复制'));
+        wrap.append(pre, btn);
+      });
+      doc.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(h => {
+        const a = doc.createElement('a');
+        a.className = 'heading-anchor';
+        a.href = '#' + h.id;
+        a.textContent = '#';
+        a.setAttribute('aria-label', '复制小节链接');
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          history.replaceState(null, '', '#' + h.id);
+          copy(location.href, a);
+        });
+        h.prepend(a);
+      });
+      const tocLinks = [...doc.querySelectorAll('.desktop-outline a[href^="#"]')];
+      if (tocLinks.length && 'IntersectionObserver' in window) {
+        const map = new Map(tocLinks.map(a => [decodeURIComponent(a.getAttribute('href').slice(1)), a]));
+        let active;
+        const set = a => {
+          if (!a || a === active) return;
+          active?.removeAttribute('aria-current');
+          a.setAttribute('aria-current', 'location');
+          active = a;
+        };
+        set(tocLinks[0]);
+        const io = new IntersectionObserver(entries => {
+          const hit = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+          if (hit) set(map.get(hit.target.id));
+        }, { rootMargin: '-8% 0px -72% 0px' });
+        map.forEach((_, id) => { const el = doc.getElementById(id); if (el) io.observe(el); });
+      }
+      const mob = doc.querySelector('.mobile-outline');
+      mob?.addEventListener('click', e => { if (e.target.closest('a')) mob.open = false; });
+      const imgs = doc.querySelectorAll('.prose img');
+      if (imgs.length) {
+        const dlg = doc.createElement('dialog');
+        dlg.className = 'img-lightbox';
+        const full = doc.createElement('img');
+        dlg.append(full);
+        dlg.addEventListener('click', () => dlg.close());
+        doc.body.append(dlg);
+        imgs.forEach(img => {
+          img.dataset.zoomable = '';
+          img.addEventListener('click', () => { full.src = img.currentSrc || img.src; full.alt = img.alt; dlg.showModal(); });
+        });
+      }
+    })();
+  </script>
 </Shell>
