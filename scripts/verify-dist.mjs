@@ -62,7 +62,11 @@ for (const file of templates) {
       assert.ok(gzipSync(source).length < 1500, file + ' reading script must remain under 1500 B gzip');
       continue;
     }
-    assert.match(attrs, /\bdata-blog-theme\b/, file + ' may only run the theme or reading inline script');
+    if (/\bdata-blog-filter\b/.test(attrs)) {
+      assert.ok(gzipSync(source).length < 500, file + ' filter script must remain under 500 B gzip');
+      continue;
+    }
+    assert.match(attrs, /\bdata-blog-theme\b/, file + ' may only run the theme, reading, or filter inline script');
     assert.ok(gzipSync(source).length < 960, file + ' theme script must remain under 960 B gzip');
   }
   for (const [, url] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {

@@ -14,12 +14,13 @@ interface Props {
   author?: string;
   modified?: Date;
   layout?: 'wide' | 'reading';
+  ogImage?: string;
 }
-const { title, description = siteDescription, current, noindex, published, modified, author, layout = 'wide' } = Astro.props;
+const { title, description = siteDescription, current, noindex, published, modified, author, layout = 'wide', ogImage } = Astro.props;
 const immersive = current === 'home';
 const pageTitle = title ? title + ' · ' + name : name;
 const canonical = absolute(Astro.url.pathname, Astro.site);
-const socialImage = absolute(route('art/camp.webp'), Astro.site);
+const socialImage = absolute(ogImage ?? route('art/camp.webp'), Astro.site);
 const structured = published ? {
   '@context': 'https://schema.org', '@type': 'BlogPosting',
   headline: title, description, mainEntityOfPage: canonical, image: socialImage,

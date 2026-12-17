@@ -7,8 +7,10 @@ interface Props {
   entries: CollectionEntry<'posts'>[];
   themes: string[];
   selected?: string;
+  total?: number;
+  counts?: Record<string, number>;
 }
-const { entries, themes, selected } = Astro.props;
+const { entries, themes, selected, total = entries.length, counts = {} } = Astro.props;
 const years = [...new Set(entries.map(post => dateLabel(post.data.date).slice(0, 4)))];
 ---
 <Shell current="posts" title={selected ? '文章：' + selected : '全部文章'} description={`按年份和主题查找「${name}」的所有文章。`}>
@@ -16,17 +18,46 @@ const years = [...new Set(entries.map(post => dateLabel(post.data.date).slice(0,
     <p class="eyebrow">按时间与主题浏览</p>
     <h1>全部文章</h1>
   </header>
-  <nav class="theme-nav" aria-label="文章主题">
-    <a href={route('posts/')} aria-current={!selected ? 'page' : undefined}>全部</a>
-    {themes.map(theme => <a href={postTagPath(theme)} aria-current={selected === theme ? 'page' : undefined}>{theme}</a>)}
-  </nav>
+  <div class="archive-bar">
+    <nav class="theme-nav" aria-label="文章主题">
+      <a href={route('posts/')} aria-current={!selected ? 'page' : undefined}>全部 <span class="theme-count">{total}</span></a>
+      {themes.map(theme => <a href={postTagPath(theme)} aria-current={selected === theme ? 'page' : undefined}>{theme} <span class="theme-count">{counts[theme] ?? 0}</span></a>)}
+    </nav>
+    <div class="archive-search">
+      <input type="search" class="archive-filter" placeholder="筛选标题或标签…" aria-label="筛选文章" autocomplete="off" />
+    </div>
+  </div>
   {years.map(year => <section class="archive-year" aria-labelledby={'year-' + year}>
     <h2 id={'year-' + year}>{year}</h2>
     <ul role="list">
-      {entries.filter(post => dateLabel(post.data.date).startsWith(year)).map(post => <li>
+      {entries.filter(post => dateLabel(post.data.date).startsWith(year)).map(post => <li data-search={[post.data.title, post.data.description ?? '', ...post.data.tags].join(' ').toLowerCase()}>
         <time datetime={dateLabel(post.data.date)}>{dateLabel(post.data.date).slice(5)}</time>
         <a href={postPath(post.id)}>{post.data.title}</a>
       </li>)}
     </ul>
   </section>)}
+  <p class="archive-empty" hidden>没有找到匹配的文章。</p>
+  <script is:inline data-blog-filter>
+    (() => {
+      const input = document.querySelector('.archive-filter');
+      const sections = [...document.querySelectorAll('.archive-year')];
+      const empty = document.querySelector('.archive-empty');
+      if (!input || !sections.length) return;
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        let shown = 0;
+        for (const sec of sections) {
+          let secShown = 0;
+          for (const li of sec.querySelectorAll('li')) {
+            const match = !q || (li.dataset.search || '').includes(q);
+            li.hidden = !match;
+            if (match) secShown++;
+          }
+          sec.hidden = secShown === 0;
+          shown += secShown;
+        }
+        if (empty) empty.hidden = shown > 0;
+      });
+    })();
+  </script>
 </Shell>

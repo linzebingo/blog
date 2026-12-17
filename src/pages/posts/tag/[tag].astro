@@ -5,9 +5,10 @@ import { postTags, posts } from '../../../lib/blog';
 export async function getStaticPaths() {
   const entries = await posts();
   const themes = postTags(entries);
+  const counts = Object.fromEntries(themes.map(t => [t, entries.filter(p => p.data.tags.includes(t)).length]));
   return themes.map(selected => ({
     params: { tag: selected },
-    props: { selected, themes, entries: entries.filter(post => post.data.tags.includes(selected)) },
+    props: { selected, themes, total: entries.length, counts, entries: entries.filter(post => post.data.tags.includes(selected)) },
   }));
 }
 ---

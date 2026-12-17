@@ -3,5 +3,6 @@ import Archive from '../../components/Archive.astro';
 import { postTags, posts } from '../../lib/blog';
 const entries = await posts();
 const themes = postTags(entries);
+const counts = Object.fromEntries(themes.map(t => [t, entries.filter(p => p.data.tags.includes(t)).length]));
 ---
-<Archive {entries} {themes} />
+<Archive {entries} {themes} total={entries.length} {counts} />

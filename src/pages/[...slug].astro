@@ -3,7 +3,7 @@ import '../styles/prose.css';
 import '../styles/article-tools.css';
 import { render, type CollectionEntry } from 'astro:content';
 import Shell from '../components/Shell.astro';
-import { dateLabel, postPath, posts, postTagPath, readingMinutes } from '../lib/blog';
+import { dateLabel, postPath, posts, postTagPath, readingMinutes, route } from '../lib/blog';
 
 export async function getStaticPaths() {
   const entries = await posts();
@@ -23,7 +23,7 @@ const outline = headings.filter(heading => heading.depth === 2 || heading.depth 
 const { title, date, tags, sources, description, author } = post.data;
 const minutes = readingMinutes(post.body);
 ---
-<Shell title={title} description={description} published={date} author={author} layout="reading">
+<Shell title={title} description={description} published={date} author={author} layout="reading" ogImage={route('og/' + post.id + '.png')}>
   <div class="read-progress" aria-hidden="true"></div>
   <div class="article-grid">
     <article>
@@ -54,95 +54,65 @@ const minutes = readingMinutes(post.body);
       </nav>
     </aside>}
   </div>
+  <button type="button" class="back-to-top" aria-label="回到顶部" hidden>↑</button>
   <script is:inline data-blog-reading>
     (() => {
-      const doc = document;
-      const copy = (text, el, done, idle) => {
-        navigator.clipboard?.writeText(text).then(() => {
-          el.dataset.copied = '';
-          if (done) el.textContent = done;
-          clearTimeout(el._t);
-          el._t = setTimeout(() => { delete el.dataset.copied; if (idle) el.textContent = idle; }, 1400);
-        }).catch(() => {});
-      };
-      doc.querySelectorAll('.prose pre').forEach(pre => {
-        const wrap = doc.createElement('div');
-        wrap.className = 'code-wrap';
-        pre.before(wrap);
-        const btn = doc.createElement('button');
-        btn.type = 'button';
-        btn.className = 'copy-btn';
-        btn.textContent = '复制';
-        btn.setAttribute('aria-label', '复制代码');
-        btn.addEventListener('click', () => copy(pre.textContent || '', btn, '已复制', '复制'));
-        wrap.append(pre, btn);
+      const d = document, mk = (t, c, s) => { const e = d.createElement(t); if (c) e.className = c; if (s) e.textContent = s; return e; };
+      const copy = (txt, e, ok, idle) => navigator.clipboard?.writeText(txt).then(() => {
+        e.dataset.copied = ''; if (ok) e.textContent = ok;
+        clearTimeout(e._t); e._t = setTimeout(() => { delete e.dataset.copied; if (idle) e.textContent = idle; }, 1400);
+      }).catch(() => {});
+      d.querySelectorAll('.prose pre').forEach(pre => {
+        const w = mk('div', 'code-wrap'), b = mk('button', 'copy-btn', '复制');
+        b.type = 'button'; b.setAttribute('aria-label', '复制代码');
+        b.onclick = () => copy(pre.textContent || '', b, '已复制', '复制');
+        pre.before(w); w.append(pre, b);
       });
-      doc.querySelectorAll('.prose table').forEach(table => {
-        const wrap = doc.createElement('div');
-        wrap.className = 'table-wrap';
-        table.before(wrap);
-        wrap.append(table);
-      });
-      doc.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(h => {
-        const a = doc.createElement('a');
-        a.className = 'heading-anchor';
-        a.href = '#' + h.id;
-        a.textContent = '#';
-        a.setAttribute('aria-label', '复制小节链接');
-        a.addEventListener('click', e => {
-          e.preventDefault();
-          history.replaceState(null, '', '#' + h.id);
-          copy(location.href, a);
-        });
+      d.querySelectorAll('.prose table').forEach(t => { const w = mk('div', 'table-wrap'); t.before(w); w.append(t); });
+      d.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(h => {
+        const a = mk('a', 'heading-anchor', '#');
+        a.href = '#' + h.id; a.setAttribute('aria-label', '复制小节链接');
+        a.onclick = e => { e.preventDefault(); history.replaceState(null, '', '#' + h.id); copy(location.href, a); };
         h.prepend(a);
       });
-      const tocLinks = [...doc.querySelectorAll('.desktop-outline a[href^="#"]')];
-      if (tocLinks.length) {
-        const sections = tocLinks.map(a => doc.getElementById(decodeURIComponent(a.hash.slice(1))));
-        let active, frame;
-        const update = () => {
-          frame = 0;
-          if (!tocLinks[0].getClientRects().length) return;
-          const root = doc.scrollingElement;
-          const atEnd = root.scrollTop > 0 && root.scrollHeight - root.clientHeight - root.scrollTop <= 2;
-          const index = atEnd ? sections.length - 1
-            : Math.max(0, sections.findLastIndex(section => section?.getBoundingClientRect().top <= 110));
-          const link = tocLinks[index];
-          if (link === active) return;
-          active?.removeAttribute('aria-current');
-          link.setAttribute('aria-current', 'location');
-          active = link;
+      const toc = [...d.querySelectorAll('.desktop-outline a[href^="#"]')];
+      if (toc.length) {
+        const secs = toc.map(a => d.getElementById(decodeURIComponent(a.hash.slice(1))));
+        let cur, f;
+        const upd = () => {
+          f = 0; if (!toc[0].getClientRects().length) return;
+          const r = d.scrollingElement, end = r.scrollTop > 0 && r.scrollHeight - r.clientHeight - r.scrollTop <= 2;
+          const link = toc[end ? secs.length - 1 : Math.max(0, secs.findLastIndex(s => s?.getBoundingClientRect().top <= 110))];
+          if (link === cur) return;
+          cur?.removeAttribute('aria-current'); link.setAttribute('aria-current', 'location'); cur = link;
         };
-        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-        addEventListener('scroll', schedule, { passive: true });
-        addEventListener('resize', schedule);
-        addEventListener('load', schedule, { once: true });
-        schedule();
+        const go = () => { if (!f) f = requestAnimationFrame(upd); };
+        addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); addEventListener('load', go, { once: true }); go();
       }
-      const mob = doc.querySelector('.mobile-outline');
-      mob?.addEventListener('click', e => { if (e.target.closest('a')) mob.open = false; });
-      const imgs = doc.querySelectorAll('.prose img');
+      const mob = d.querySelector('.mobile-outline');
+      if (mob) mob.onclick = e => { if (e.target.closest('a')) mob.open = false; };
+      const imgs = d.querySelectorAll('.prose img');
       if (imgs.length) {
-        const dlg = doc.createElement('dialog');
-        dlg.className = 'img-lightbox';
-        const full = doc.createElement('img');
-        dlg.append(full);
-        dlg.addEventListener('click', () => dlg.close());
-        doc.body.append(dlg);
+        const dlg = mk('dialog', 'img-lightbox'), full = mk('img');
+        dlg.append(full); dlg.onclick = () => dlg.close(); d.body.append(dlg);
         imgs.forEach(img => {
           img.dataset.zoomable = '';
-          img.addEventListener('click', () => { full.src = img.currentSrc || img.src; full.alt = img.alt; dlg.showModal(); });
-          const caption = img.alt?.trim();
-          const parent = img.parentElement;
-          if (caption && caption.length > 2 && parent?.tagName === 'P' && parent.childNodes.length === 1) {
-            const fig = doc.createElement('figure');
-            fig.className = 'img-figure';
-            const fc = doc.createElement('figcaption');
-            fc.textContent = caption;
-            parent.replaceWith(fig);
-            fig.append(img, fc);
+          img.onclick = () => { full.src = img.currentSrc || img.src; full.alt = img.alt; dlg.showModal(); };
+          const cap = img.alt?.trim(), p = img.parentElement;
+          if (cap && cap.length > 2 && p?.tagName === 'P' && p.childNodes.length === 1) {
+            const fig = mk('figure', 'img-figure');
+            p.replaceWith(fig); fig.append(img, mk('figcaption', '', cap));
           }
         });
+      }
+      d.querySelectorAll('.prose a[href^="http"]').forEach(a => {
+        if (a.origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      });
+      const top = d.querySelector('.back-to-top');
+      if (top) {
+        const sync = () => { top.hidden = scrollY < 420; };
+        sync(); addEventListener('scroll', sync, { passive: true });
+        top.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
       }
     })();
   </script>
