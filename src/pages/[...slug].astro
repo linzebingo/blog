@@ -97,21 +97,27 @@ const minutes = readingMinutes(post.body);
         h.prepend(a);
       });
       const tocLinks = [...doc.querySelectorAll('.desktop-outline a[href^="#"]')];
-      if (tocLinks.length && 'IntersectionObserver' in window) {
-        const map = new Map(tocLinks.map(a => [decodeURIComponent(a.getAttribute('href').slice(1)), a]));
-        let active;
-        const set = a => {
-          if (!a || a === active) return;
+      if (tocLinks.length) {
+        const sections = tocLinks.map(a => doc.getElementById(decodeURIComponent(a.hash.slice(1))));
+        let active, frame;
+        const update = () => {
+          frame = 0;
+          if (!tocLinks[0].getClientRects().length) return;
+          const root = doc.scrollingElement;
+          const atEnd = root.scrollTop > 0 && root.scrollHeight - root.clientHeight - root.scrollTop <= 2;
+          const index = atEnd ? sections.length - 1
+            : Math.max(0, sections.findLastIndex(section => section?.getBoundingClientRect().top <= 110));
+          const link = tocLinks[index];
+          if (link === active) return;
           active?.removeAttribute('aria-current');
-          a.setAttribute('aria-current', 'location');
-          active = a;
+          link.setAttribute('aria-current', 'location');
+          active = link;
         };
-        set(tocLinks[0]);
-        const io = new IntersectionObserver(entries => {
-          const hit = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-          if (hit) set(map.get(hit.target.id));
-        }, { rootMargin: '-8% 0px -72% 0px' });
-        map.forEach((_, id) => { const el = doc.getElementById(id); if (el) io.observe(el); });
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule);
+        addEventListener('load', schedule, { once: true });
+        schedule();
       }
       const mob = doc.querySelector('.mobile-outline');
       mob?.addEventListener('click', e => { if (e.target.closest('a')) mob.open = false; });

@@ -295,9 +295,8 @@ main.home-page { width: 100%; }
 .camp.is-stoked .camp-glow { opacity: .42; filter: blur(9px); }
 .camp.is-stoked .camp-flame { animation-duration: .42s; }
 /* Field journal: the title carries the theme; reading stays quiet. */
-.latest { padding: 32px 0 64px; }
+.latest { max-width: 46rem; padding: 32px 0 64px; }
 .latest > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.post-list { max-width: 46rem; }
 .post-list li {
   position: relative; padding: 19px 12px; margin-inline: -12px; border-radius: 7px;
 }

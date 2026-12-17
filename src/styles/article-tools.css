@@ -40,12 +40,13 @@
 
 /* Outline navigation is rendered only on article pages. */
 .desktop-outline {
+  position: sticky; top: 32px; align-self: start;
   font-size: .78rem; padding: 8px 0 0 clamp(28px, 3vw, 48px); max-width: 17.5rem;
   opacity: .72; transition: opacity var(--dur-base) var(--ease);
 }
 .desktop-outline:hover { opacity: 1; }
 .desktop-outline nav {
-  position: sticky; top: 32px; max-height: calc(100svh - 64px); overflow: auto;
+  max-height: calc(100svh - 72px); overflow: auto;
   border-inline-start: 1px solid var(--line); padding: 0 4px 4px 16px;
 }
 .desktop-outline h2 { font: 500 .76rem/1.3 var(--sans); color: var(--muted); letter-spacing: .04em; margin-bottom: 10px; }
