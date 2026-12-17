@@ -84,7 +84,7 @@ ul { list-style: none; padding: 0; }
 .traveler-spark { color: var(--accent); transform-box: fill-box; transform-origin: center; }
 .header-actions, .site-header nav, .site-footer nav { display: flex; align-items: center; }
 .header-actions { gap: clamp(12px, 2.4vw, 28px); }
-.site-header nav, .site-footer nav { gap: clamp(14px, 2.6vw, 30px); }
+.site-header nav { gap: clamp(14px, 2.6vw, 30px); }
 .site-header nav a { position: relative; padding: 18px 3px; font-size: .91rem; text-decoration: none; white-space: nowrap; }
 .site-header nav a:is([aria-current], :focus-visible) { color: var(--accent); }
 @media (hover: hover) {
@@ -124,15 +124,17 @@ ul { list-style: none; padding: 0; }
 .theme-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .site-footer {
-  position: relative; display: flex; align-items: center; justify-content: space-between;
-  min-height: 72px; color: var(--muted); font-size: .82rem; gap: 16px;
+  position: relative; display: grid; justify-items: center; gap: 8px;
+  padding: 21px 0 25px; color: var(--muted); font-size: .82rem; text-align: center;
 }
 .site-footer::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 1px;
   background: linear-gradient(90deg, transparent, var(--line) 10%, var(--line) 90%, transparent);
 }
-.site-footer a { text-decoration: none; }
+.site-footer nav { justify-content: center; flex-wrap: wrap; gap: 8px 20px; }
+.site-footer a { padding-block: 4px; text-decoration: none; }
 .footer-note { letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.footer-note span { margin-inline: 4px; }
 
 /* Arrow micro-interaction */
 .arrow-link { display: inline-flex; align-items: center; gap: 5px; }
@@ -294,30 +296,18 @@ main.home-page { width: 100%; }
 .camp-ember:nth-of-type(4) { --drift: 10px; --delay: 1420ms; }
 .camp.is-stoked .camp-glow { opacity: .42; filter: blur(9px); }
 .camp.is-stoked .camp-flame { animation-duration: .42s; }
-/* Field journal: the title carries the theme; reading stays quiet. */
-.latest { max-width: 46rem; padding: 32px 0 64px; }
-.latest > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.post-list li {
-  position: relative; padding: 19px 12px; margin-inline: -12px; border-radius: 7px;
-}
-.post-list li + li::before {
-  content: ""; position: absolute; inset: 0 12px auto; height: 1px;
-  background: var(--line); opacity: .7; pointer-events: none;
-  transition: opacity var(--dur-fast) var(--ease);
-}
-.post-list li:is(:hover, :focus-within) { background: var(--panel-soft); }
-.post-list li:is(:hover, :focus-within)::before,
-.post-list li:is(:hover, :focus-within) + li::before { opacity: 0; }
-.post-list-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 15px; }
-.post-list time, .meta, .archive-year time { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.post-list time { white-space: nowrap; }
-.post-list h3 { min-width: 0; overflow-wrap: anywhere; font-size: clamp(1.125rem, 1.6vw, 1.25rem); }
-.post-list h3 a, .archive-year li a { text-decoration: none; }
-.post-list h3 a::after, .archive-year li a::after { content: ""; position: absolute; inset: 0; }
-.post-list li:hover h3 a, .archive-year li:hover a { color: var(--accent); }
-.post-list p { margin-top: 6px; max-width: 40rem; color: var(--muted); font-size: .94rem; text-wrap: pretty; overflow-wrap: anywhere; }
-.post-list-more { margin-top: 15px; font-size: .9rem; text-decoration: none; }
-.post-list-more:hover { text-decoration: underline; }
+/* Homepage introduction */
+.home-intro { max-width: var(--measure); padding: 48px 0 64px; scroll-margin-top: 24px; }
+.home-intro h2 { font-size: clamp(1.25rem, 2.4vw, 1.55rem); margin-bottom: 12px; }
+.home-intro p { color: var(--reading-ink); line-height: 1.85; text-wrap: pretty; }
+.home-intro p + p { margin-top: 10px; }
+.home-intro p + h2 { margin-top: 28px; }
+.home-intro-link { margin-top: 20px; color: var(--accent); font-weight: 500; }
+
+.meta, .archive-year time { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.archive-year li a { text-decoration: none; }
+.archive-year li a::after { content: ""; position: absolute; inset: 0; }
+.archive-year li:hover a { color: var(--accent); }
 
 /* Article reading */
 .read-progress {
@@ -343,13 +333,12 @@ main.home-page { width: 100%; }
 .meta-sep { margin-inline: 4px; opacity: .55; }
 
 
-/* Archive and about */
+/* Archive */
 .section-intro { padding: 48px 0 24px; }
 .theme-nav { display: flex; gap: 20px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .theme-nav a { position: relative; padding: 12px 2px; color: var(--muted); font-size: .9rem; text-decoration: none; }
 .theme-nav a::after { inset: auto 0 0; height: 2px; }
 .theme-nav a[aria-current] { color: var(--accent); }
-.about-copy { max-width: var(--measure); padding-bottom: 56px; }
 .missing { padding-bottom: 64px; }
 .missing a { display: inline-block; margin-top: 12px; }
 
@@ -357,7 +346,7 @@ main.home-page { width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(root) { animation-duration: var(--dur-base); animation-timing-function: var(--ease); }
   ::view-transition-old(site-header), ::view-transition-new(site-header) { animation: none; }
-  .site-header nav a, .post-list li, .post-list a, .archive-year li, .archive-year a,
+  .site-header nav a, .archive-year li, .archive-year a,
   .article-pager a, .desktop-outline a, .copy-btn, .heading-anchor {
     transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease),
       border-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease),
@@ -488,10 +477,7 @@ main.home-page { width: 100%; }
   .camp-sod i:nth-child(3) { --sample: 70%; }
   .hero--home .camp { width: min(100%, 18.1rem); margin-inline-start: auto; margin-block: -.95rem .45rem; translate: 0; }
   .trail-terrain { mask-image: linear-gradient(180deg, transparent 50%, #000 75%, transparent); }
-  .latest { padding: 26px 0 48px; }
-  .post-list li { padding-block: 16px; }
-  .post-list-heading { align-items: start; flex-direction: column; }
-  .post-list time { order: -1; }
+  .home-intro { padding: 34px 0 44px; }
   .article-grid, .article-grid:has(.desktop-outline) { padding: 32px 0 56px; }
   .article-header { margin: 16px 0 24px; padding-bottom: 20px; }
   .section-intro { padding-top: 32px; }

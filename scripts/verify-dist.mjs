@@ -9,10 +9,10 @@ const origin = 'https://linzebingo.github.io';
 const base = '/blog/';
 const site = origin + base;
 const paths = [
-  '', 'about/', 'posts/', 'debug-gulp-task-in-vscode/', 'javascript-number-precision/',
+  '', 'posts/', 'debug-gulp-task-in-vscode/', 'javascript-number-precision/',
   'typescript-extends/', 'jquery-ts-declaration/',
 ];
-const oldPosts = paths.slice(3);
+const oldPosts = paths.slice(2);
 const text = entry => readFileSync(join(dist, entry), 'utf8');
 const walk = root => readdirSync(root, { withFileTypes: true }).flatMap(file =>
   file.isDirectory() ? walk(join(root, file.name)) : [join(root, file.name)]);
@@ -23,12 +23,13 @@ function internalTarget(pathname) {
   return pathname.endsWith('/') ? join(path, 'index.html') : path;
 }
 
-function verifyLegacyRedirect(file, html) {
-  const suffix = file.slice(join(dist, 'archive').length, -'index.html'.length);
-  const target = new URL(base + 'posts' + suffix, origin).pathname;
-  assert.ok(existsSync(internalTarget(target)), file + ' redirect destination exists');
+function verifyRedirect(file, html, target) {
+  const url = new URL(target, origin);
+  const targetFile = internalTarget(url.pathname);
+  assert.ok(existsSync(targetFile), file + ' redirect destination exists');
+  if (url.hash) assert.ok(readFileSync(targetFile, 'utf8').includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"'), file + ' redirect anchor exists');
   assert.ok(html.includes('http-equiv="refresh" content="0;url=' + target + '"'), file + ' redirects without JavaScript');
-  assert.ok(html.includes('rel="canonical" href="' + origin + target + '"'), file + ' canonical points to its destination');
+  assert.ok(html.includes('rel="canonical" href="' + origin + url.pathname + '"'), file + ' canonical points to its destination');
   assert.ok(html.includes('href="' + target + '"'), file + ' includes a manual fallback link');
   assert.doesNotMatch(html, /<script\b/, file + ' needs no scripts');
 }
@@ -40,7 +41,12 @@ for (const file of templates) {
   assert.ok(/<html lang="zh-CN"/.test(html), file + ' has a document language');
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1, file + ' has one h1');
   if (file.startsWith(join(dist, 'archive') + '/')) {
-    verifyLegacyRedirect(file, html);
+    const suffix = file.slice(join(dist, 'archive').length, -'index.html'.length);
+    verifyRedirect(file, html, new URL(base + 'posts' + suffix, origin).pathname);
+    continue;
+  }
+  if (file === join(dist, 'about/index.html')) {
+    verifyRedirect(file, html, base + '#about');
     continue;
   }
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
@@ -76,7 +82,7 @@ for (const file of templates.filter(file => file.startsWith(join(dist, 'posts/ta
 }
 const sitemap = text('sitemap.xml');
 const rss = text('rss.xml');
-assert.ok(!sitemap.includes('<loc>' + site + 'archive/'), 'sitemap only lists canonical pages');
+assert.ok(!sitemap.includes('<loc>' + site + 'archive/') && !sitemap.includes('<loc>' + site + 'about/'), 'sitemap only lists canonical pages');
 for (const page of paths) {
   const html = text(page + 'index.html');
   assert.ok(html.includes('rel="canonical" href="' + site + page + '"'), 'canonical ' + page);
@@ -88,9 +94,7 @@ for (const page of paths) {
   }
 }
 assert.match(text('404.html'), /name="robots" content="noindex"/);
-const about = text('about/index.html');
-assert.match(about, /<h1>关于我<\/h1>/);
-assert.doesNotMatch(about, /class="camp\b|--camp-(?:day|night)-desktop:/, 'the about page does not reuse the homepage illustration');
+assert.ok(existsSync(join(dist, 'about/index.html')), 'legacy about URL still exists');
 assert.ok(text('robots.txt').includes('Sitemap: ' + site + 'sitemap.xml'));
 assert.match(text('jquery-ts-declaration/index.html'), /JQueryStatic/);
 assert.ok(text('debug-gulp-task-in-vscode/index.html').includes('id="第一步：添加配置"'));
@@ -98,7 +102,8 @@ assert.match(text('javascript-number-precision/index.html'), /IEEE754_floating.*
 assert.deepEqual(all.filter(file => /\.m?js$/.test(file)), [join(dist, 'sw.js')], 'only the retired worker endpoint may be a standalone JS file');
 const home = text('index.html');
 assert.match(home, /<h1 id="journal-title">前方，尽是心动的未知<\/h1>/);
-assert.match(home, /<h2 id="latest-title">文章<\/h2>/, 'the list keeps a heading for assistive technology');
+assert.match(home, /<section[^>]*id="about"[^>]*aria-labelledby="about-title"/);
+assert.match(home, /<h2 id="about-title">关于我<\/h2>/);
 assert.doesNotMatch(home, /冒险日志/);
 assert.match(home, /<div class="trail-world" aria-hidden="true">/, 'the full-width landscape is decorative');
 assert.match(home, /<header class="site-header site-header--home">/, 'homepage navigation belongs to the banner');
@@ -112,7 +117,7 @@ assert.match(home, /class="traveler-eyes"[^>]+fill="#38271f"/, 'avatar eyes use 
 assert.match(home, /class="traveler-smile"/, 'interactive sprite uses a quiet smile');
 assert.doesNotMatch(home, /data-scene-toggle/, 'keep playback controls out of the decorative scene');
 assert.doesNotMatch(home, /@view-transition/, 'do not delay returning to the homepage with a page fade');
-assert.ok(home.indexOf('class="post-list"') < home.indexOf('data-camp-scene'), 'render post list before the decorative scene controller');
+assert.ok(home.indexOf('id="about"') < home.indexOf('data-camp-scene'), 'render introduction before the decorative scene controller');
 assert.doesNotMatch(home, /traveler-pose--swing/, 'no sword-swing pose');
 assert.equal((home.match(/class="camp-piece camp-piece--/g) ?? []).length, 6, 'camp uses distinct texture cutouts instead of a flat poster');
 assert.match(home, /class="camp-slope"/, 'the camp slope extends under the artwork edge');
@@ -121,20 +126,14 @@ assert.match(home, /class="trail-orb"/, 'the sun or moon is separate from the ca
 assert.match(home, /class="camp-night-fire"/, 'night state has a fire');
 assert.match(home, /class="camp-day-fire"/, 'day state has an ash pile without the flame');
 
-const listing = home.match(/<ul class="post-list"[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? '';
-const rows = [...listing.matchAll(/<li>([\s\S]*?)<\/li>/g)];
-const articleCount = (rss.match(/<item>/g) ?? []).length;
-assert.equal(rows.length, Math.min(6, articleCount), 'homepage lists up to six published posts');
-for (const [, row] of rows) {
-  assert.doesNotMatch(row, /<svg\b|class="post-open"/, 'keep decorative icons out of the reading list');
-  assert.match(row, /<h3><a[^>]+>[\s\S]*?<\/a><\/h3>\s*<time datetime="\d{4}-\d{2}-\d{2}">/, 'title precedes date in reading order');
-}
-assert.equal(/class="post-list-more arrow-link"/.test(home), articleCount > rows.length, 'archive link appears only if more posts exist');
+assert.doesNotMatch(home, /class="post-list"|<time\b/, 'articles live on the posts page');
+assert.match(home, /class="home-intro-link arrow-link" href="\/blog\/posts\/">阅读文章/);
+assert.equal((text('posts/index.html').match(/<time\b/g) ?? []).length, (rss.match(/<item>/g) ?? []).length, 'posts page lists every article');
 
 assert.doesNotMatch(home, /像素冒险手[账帐]|牧羊的个人博客/);
 const homeBody = home.split(/<body[^>]*>/)[1];
 assert.equal((homeBody.match(/这就是我的冒险！/g) ?? []).length, 1, 'only one introduction in visible content');
-assert.equal((homeBody.match(/剑与星光/g) ?? []).length, 1, 'only one site wordmark');
+assert.equal((homeBody.match(/class="brand-name">剑与星光</g) ?? []).length, 1, 'only one site wordmark');
 assert.match(home, /class="camp"[^>]*aria-hidden="true"/, 'decorative scene stays out of the accessibility tree');
 assert.match(home, /<div class="theme-switch"[^>]*data-theme-toggle[^>]*>/, 'theme control ships in the initial header');
 assert.doesNotMatch(home, /<div class="theme-switch"[^>]*\bhidden\b/, 'initial header must reserve the theme control width');

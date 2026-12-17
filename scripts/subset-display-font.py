@@ -18,7 +18,7 @@ DISPLAY_PATTERNS = (
     r'<div class="hero-copy">\s*<h1[^>]*>[^<]+</h1>\s*<p>([^<]+)',
 )
 
-pages = [Path("dist") / file for file in ("index.html", "about/index.html", "posts/index.html", "404.html")]
+pages = [Path("dist") / file for file in ("index.html", "posts/index.html", "404.html")]
 markup = [page.read_text(encoding="utf-8") for page in pages]
 remaining = {ord(char) for html in markup for pattern in DISPLAY_PATTERNS
              for text in re.findall(pattern, html) for char in unescape(text)}

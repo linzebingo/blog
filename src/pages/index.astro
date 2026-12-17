@@ -3,11 +3,7 @@ import Shell from '../components/Shell.astro';
 import Camp from '../components/Camp.astro';
 import CampBehavior from '../components/CampBehavior.astro';
 import TrailBackdrop from '../components/TrailBackdrop.astro';
-import { dateLabel, postPath, posts, route, siteDescription } from '../lib/blog';
-const pageSize = 6;
-const entries = await posts();
-const latest = entries.slice(0, pageSize);
-const hasMore = entries.length > latest.length;
+import { route, siteDescription } from '../lib/blog';
 ---
 <Shell current="home">
   <section class="hero-stage" aria-labelledby="journal-title">
@@ -20,18 +16,13 @@ const hasMore = entries.length > latest.length;
       <Camp />
     </div>
   </section>
-  <section class="wrap latest" aria-labelledby="latest-title">
-    <h2 id="latest-title">文章</h2>
-    <ul class="post-list" role="list">
-      {latest.map(post => <li>
-        <div class="post-list-heading">
-          <h3><a href={postPath(post.id)}>{post.data.title}</a></h3>
-          <time datetime={dateLabel(post.data.date)}>{dateLabel(post.data.date)}</time>
-        </div>
-        {post.data.description && <p>{post.data.description}</p>}
-      </li>)}
-    </ul>
-    {hasMore && <a class="post-list-more arrow-link" href={route('posts/')}>全部文章 <span class="arrow" aria-hidden="true">→</span></a>}
+  <section id="about" class="wrap home-intro" aria-labelledby="about-title">
+    <h2 id="about-title">关于我</h2>
+    <p>一名全沾工程师，平时折腾前端、后端和 AI Agent。习惯把重复的事做成小工具，不写代码的时候喜欢骑车。</p>
+    <h2>关于这个博客</h2>
+    <p>取名「剑与星光」：眼里有「星光」，带着浪漫与理想，总对下一个未知心怀热望；手里有「剑」，把日复一日的锤炼磨成锋芒，亲手把那些想象刻进现实。</p>
+    <p>这里从 2018 年开始写，记录工程实践、AI 时代的新尝试，以及路上的思考与随笔。</p>
+    <a class="home-intro-link arrow-link" href={route('posts/')}>阅读文章 <span class="arrow" aria-hidden="true">→</span></a>
   </section>
   <CampBehavior />
 </Shell>

@@ -8,6 +8,8 @@ export function route(path = '') {
   return [base, path.replace(/^\/+/, '')].join('/');
 }
 
+export const aboutPath = route('#about');
+
 export function absolute(path: string, site: URL | undefined) {
   if (!site) throw new Error('Astro site must be configured');
   return new URL(path, site).href;

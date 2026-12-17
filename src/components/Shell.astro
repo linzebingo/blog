@@ -4,11 +4,11 @@ import Brand from './Brand.astro';
 import ThemeHead from './ThemeHead.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import TrailBackdrop from './TrailBackdrop.astro';
-import { absolute, name, route, siteDescription } from '../lib/blog';
+import { absolute, aboutPath, name, route, siteDescription } from '../lib/blog';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'home' | 'posts' | 'about';
+  current?: 'home' | 'posts';
   noindex?: boolean;
   published?: Date;
   author?: string;
@@ -24,13 +24,17 @@ const structured = published ? {
   '@context': 'https://schema.org', '@type': 'BlogPosting',
   headline: title, description, mainEntityOfPage: canonical, image: socialImage,
   datePublished: published.toISOString(), dateModified: (modified ?? published).toISOString(),
-  author: { '@type': 'Person', name: author ?? '牧羊', ...(!author && { url: absolute(route('about/'), Astro.site) }) },
+  author: { '@type': 'Person', name: author ?? '牧羊', ...(!author && { url: absolute(aboutPath, Astro.site) }) },
 } : undefined;
 const links = [
   { id: 'home', text: '首页', href: route() },
   { id: 'posts', text: '文章', href: route('posts/') },
-  { id: 'about', text: '关于', href: route('about/') },
 ] as const;
+const footerLinks = [
+  { label: 'GitHub', href: 'https://github.com/linzebingo' },
+  { label: 'RSS', href: route('rss.xml') },
+];
+const copyrightYears = `2018–${new Date().getUTCFullYear()}`;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -77,8 +81,10 @@ const links = [
       <slot />
     </main>
     <footer class="wrap site-footer">
-      <span class="footer-note">2018–2026 · 牧羊</span>
-      <nav aria-label="订阅与站外链接"><a href={route('rss.xml')}>RSS</a><a href="https://github.com/linzebingo">GitHub</a></nav>
+      <nav aria-label="社交与订阅">
+        {footerLinks.map(link => <a href={link.href}>{link.label}</a>)}
+      </nav>
+      <p class="footer-note">© {copyrightYears} 牧羊 <span aria-hidden="true">·</span> 使用 Astro 构建</p>
     </footer>
   </body>
 </html>

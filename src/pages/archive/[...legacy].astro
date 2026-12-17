@@ -1,5 +1,6 @@
 ---
-import { absolute, postTags, postTagPath, posts, route } from '../../lib/blog';
+import Redirect from '../../components/Redirect.astro';
+import { postTags, postTagPath, posts, route } from '../../lib/blog';
 
 export async function getStaticPaths() {
   const tags = postTags(await posts());
@@ -14,17 +15,4 @@ export async function getStaticPaths() {
 
 const { destination } = Astro.props;
 ---
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>文章地址已更新</title>
-    <link rel="canonical" href={absolute(destination, Astro.site)} />
-    <meta http-equiv="refresh" content={`0;url=${destination}`} />
-  </head>
-  <body>
-    <h1>文章地址已更新</h1>
-    <p>如果没有自动跳转，请<a href={destination}>打开新地址</a>。</p>
-  </body>
-</html>
+<Redirect {destination} title="文章地址已更新" />

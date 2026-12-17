@@ -1,18 +1,5 @@
 ---
-import '../../styles/prose.css';
-import Shell from '../../components/Shell.astro';
-import { Content as OriginalAbout } from '../../content/about-original.md';
-import { route } from '../../lib/blog';
+import Redirect from '../../components/Redirect.astro';
+import { aboutPath } from '../../lib/blog';
 ---
-<Shell current="about" title="关于我" description="关于这位写博客的人，以及这个从 2018 年开始的个人博客。">
-  <header class="section-intro">
-    <h1>关于我</h1>
-  </header>
-  <div class="prose about-copy">
-    <OriginalAbout />
-    <h2>为什么叫「剑与星光」</h2>
-    <p>「剑」是手里打磨出来的本事——解决问题的技术、趁手的工具，以及面对未知时迈出去的行动力；「星光」是好奇心与远方，是那些还没走到的地方，和偶尔与世界碰撞出的微小火花。带着剑，朝着星光走，这就是我想记下来的冒险。</p>
-    <h2>这里写什么</h2>
-    <p>AI and Me、工程实践和零散的随笔。旧文留在<a href={route('posts/')}>全部文章</a>。</p>
-  </div>
-</Shell>
+<Redirect destination={aboutPath} title="关于我已移到首页" />
