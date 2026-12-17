@@ -1,0 +1,8 @@
+---
+import { route } from '../lib/blog';
+const { compact = false } = Astro.props;
+---
+<picture class:list={['camp', { compact }]}>
+  <source media="(max-width: 620px)" srcset={route('art/camp-mobile.webp')} />
+  <img src={route('art/camp.webp')} width="920" height="440" alt="" decoding="async" fetchpriority={compact ? 'auto' : 'high'} />
+</picture>

@@ -1,0 +1,51 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Shell from '../components/Shell.astro';
+import { dateLabel, postPath, posts, route } from '../lib/blog';
+
+export async function getStaticPaths() {
+  const entries = await posts();
+  return entries.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, newer: entries[index - 1], older: entries[index + 1] },
+  }));
+}
+interface Props {
+  post: CollectionEntry<'posts'>;
+  newer?: CollectionEntry<'posts'>;
+  older?: CollectionEntry<'posts'>;
+}
+const { post, older, newer } = Astro.props;
+const { Content, headings } = await render(post);
+const outline = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
+const { title, date, tags, sources, description } = post.data;
+---
+<Shell title={title} description={description} published={date} layout="reading">
+  <div class="article-grid">
+    <article>
+      <a class="back" href={route('archive/')}>← 文章归档</a>
+      <header class="article-header">
+        {tags.length > 0 && <p class="eyebrow">{tags.join(' / ')}</p>}
+        <h1>{title}</h1>
+        <p class="meta">牧羊 <span aria-hidden="true">·</span> <time datetime={dateLabel(date)}>{dateLabel(date)}</time></p>
+      </header>
+      {outline.length > 0 && <details class="mobile-outline">
+        <summary>本文目录</summary>
+        <ul role="list">{outline.map(h => <li class:list={[{ subheading: h.depth === 3 }]}><a href={'#' + h.slug}>{h.text}</a></li>)}</ul>
+      </details>}
+      <div class="prose"><Content /></div>
+      {sources.length > 0 && <aside class="source-links" aria-label="原帖">
+        <span>也发布于</span>{sources.map(source => <a href={source.url}>{source.name}</a>)}
+      </aside>}
+      {(newer || older) && <nav class="article-pager" aria-label="相邻文章">
+        {newer && <a href={postPath(newer.id)}><small>较新一篇</small>{newer.data.title}</a>}
+        {older && <a href={postPath(older.id)}><small>较早一篇</small>{older.data.title}</a>}
+      </nav>}
+    </article>
+    {outline.length > 0 && <aside class="desktop-outline">
+      <nav aria-label="本文目录"><h2>本文目录</h2>
+        <ul role="list">{outline.map(h => <li class:list={[{ subheading: h.depth === 3 }]}><a href={'#' + h.slug}>{h.text}</a></li>)}</ul>
+      </nav>
+    </aside>}
+  </div>
+</Shell>

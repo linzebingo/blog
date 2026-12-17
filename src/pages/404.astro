@@ -1,0 +1,7 @@
+---
+import Shell from '../components/Shell.astro';
+import { route } from '../lib/blog';
+---
+<Shell title="未找到页面" noindex>
+  <div class="section-intro missing"><p class="eyebrow">404</p><h1>这条小路走不通</h1><p>链接可能已经变了，可以去归档找找。</p><a class="back" href={route('archive/')}>查看归档 →</a></div>
+</Shell>
