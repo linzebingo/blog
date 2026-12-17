@@ -11,10 +11,11 @@ interface Props {
   current?: 'home' | 'posts' | 'about';
   noindex?: boolean;
   published?: Date;
+  author?: string;
   modified?: Date;
   layout?: 'wide' | 'reading';
 }
-const { title, description = siteDescription, current, noindex, published, modified, layout = 'wide' } = Astro.props;
+const { title, description = siteDescription, current, noindex, published, modified, author, layout = 'wide' } = Astro.props;
 const immersive = current === 'home';
 const pageTitle = title ? title + ' · ' + name : name;
 const canonical = absolute(Astro.url.pathname, Astro.site);
@@ -23,7 +24,7 @@ const structured = published ? {
   '@context': 'https://schema.org', '@type': 'BlogPosting',
   headline: title, description, mainEntityOfPage: canonical, image: socialImage,
   datePublished: published.toISOString(), dateModified: (modified ?? published).toISOString(),
-  author: { '@type': 'Person', name: '牧羊', url: absolute(route('about/'), Astro.site) },
+  author: { '@type': 'Person', name: author ?? '牧羊', ...(!author && { url: absolute(route('about/'), Astro.site) }) },
 } : undefined;
 const links = [
   { id: 'home', text: '首页', href: route() },

@@ -20,10 +20,10 @@ interface Props {
 const { post, older, newer } = Astro.props;
 const { Content, headings } = await render(post);
 const outline = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
-const { title, date, tags, sources, description } = post.data;
+const { title, date, tags, sources, description, author } = post.data;
 const minutes = readingMinutes(post.body);
 ---
-<Shell title={title} description={description} published={date} layout="reading">
+<Shell title={title} description={description} published={date} author={author} layout="reading">
   <div class="read-progress" aria-hidden="true"></div>
   <div class="article-grid">
     <article>
