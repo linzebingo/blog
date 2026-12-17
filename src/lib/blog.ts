@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 
 export const name = '剑与魔法';
-export const siteDescription = '牧羊的个人博客，记录 AI、工程实践和开发之外的观察。';
+export const siteDescription = '记录技术、效率、思考与生活的探索，像一场缓慢而长久的冒险。';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export function route(path = '') {

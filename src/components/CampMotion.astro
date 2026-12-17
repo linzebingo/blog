@@ -1,0 +1,38 @@
+---
+const frames = [
+  {
+    layout: 'desktop', viewBox: '0 0 920 440',
+    stars: [[473,158], [707,208], [871,176]],
+    fire: 'translate(638 337)',
+    flame: 'M-13 0v-7h-5v-8h5v5h4v-11h4v-7h5v13h4v7h5v-7h4v8h5v7Z',
+    face: 'M692 300h3v7h-3Z', eyeLine: 'M691 305h5v2h-5Z',
+  },
+  {
+    layout: 'mobile', viewBox: '0 0 540 337',
+    stars: [[198,122], [379,159], [503,134]],
+    fire: 'translate(324 258)',
+    flame: 'M-10 0v-6h-4v-6h4v4h3v-8h3v-6h4v10h3v5h4v-5h3v6h4v6Z',
+    face: 'M366 231h2v5h-2Z', eyeLine: 'M365 235h4v1h-4Z',
+  },
+];
+---
+{frames.map(({ layout, viewBox, stars, fire, flame, face, eyeLine }) =>
+  <svg class:list={['camp-motion', 'camp-motion--' + layout]} viewBox={viewBox} shape-rendering="crispEdges">
+    <g class="camp-stars">
+      {stars.map(([x, y]) => <g transform={`translate(${x} ${y})`}>
+        <path class="camp-star" d="M-1-5h2v4h4v2H1v4h-2V1h-4v-2h4Z" fill="#ffe3a9" />
+      </g>)}
+    </g>
+    <g transform={fire}>
+      <ellipse class="camp-glow" cx="0" cy="-12" rx="25" ry="15" fill="#ffb55e"/>
+      <path class="camp-flame" d={flame} fill="#ffd383" />
+      <path class="camp-ember" d="M-8-27h3v3h-3Z" fill="#ffcb83" />
+      <path class="camp-ember" d="M2-21h3v3H2Z" fill="#ff934b" />
+      <path class="camp-ember" d="M8-30h2v2H8Z" fill="#ffe1a4" />
+    </g>
+    <g class="camp-blink">
+      <path d={face} fill="#ffdb9e" />
+      <path d={eyeLine} fill="#67412f" />
+    </g>
+  </svg>
+)}

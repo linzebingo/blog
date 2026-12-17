@@ -1,15 +1,14 @@
 ---
 import Shell from '../components/Shell.astro';
 import Camp from '../components/Camp.astro';
-import { dateLabel, postPath, posts, route } from '../lib/blog';
+import { dateLabel, postPath, posts, route, siteDescription } from '../lib/blog';
 const latest = (await posts()).slice(0, 6);
 ---
 <Shell current="home">
   <section class="hero" aria-labelledby="journal-title">
     <div class="hero-copy">
-      <p class="eyebrow">牧羊的个人博客</p>
-      <h1 id="journal-title">像素冒险手账</h1>
-      <p>记录 AI、工程实践，也写一些开发之外的观察。</p>
+      <h1 id="journal-title">往前走，去看看。</h1>
+      <p>{siteDescription}</p>
     </div>
     <Camp />
   </section>

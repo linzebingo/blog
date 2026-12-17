@@ -6,15 +6,12 @@ import { route } from '../../lib/blog';
 ---
 <Shell current="about" title="关于牧羊" description="关于牧羊，以及这个从 2018 年开始的个人博客。">
   <section class="hero about-hero">
-    <div class="hero-copy"><p class="eyebrow">剑与魔法</p><h1>关于牧羊</h1><p>这里写 AI、工程实践，也记一些开发之外的观察。</p></div>
+    <div class="hero-copy"><h1>关于牧羊</h1></div>
     <Camp compact />
   </section>
   <div class="prose about-copy">
-    <h2>关于这个博客</h2>
     <OriginalAbout />
     <h2>这里写什么</h2>
     <p>AI and Me、工程实践和零散的随笔。旧文留在<a href={route('archive/')}>文章归档</a>。</p>
-    <h2>也可以在这里找到我</h2>
-    <p><a href="https://github.com/linzebingo">GitHub</a> · <a href={route('rss.xml')}>RSS</a></p>
   </div>
 </Shell>

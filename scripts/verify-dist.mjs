@@ -65,6 +65,12 @@ assert.ok(text('debug-gulp-task-in-vscode/index.html').includes('id="第一步�
 assert.match(text('javascript-number-precision/index.html'), /IEEE754_floating.*\.webp/);
 assert.deepEqual(all.filter(file => /\.m?js$/.test(file)), [join(dist, 'sw.js')], 'only the retired worker endpoint may be a standalone JS file');
 const home = text('index.html');
+assert.match(home, /<h1 id="journal-title">往前走，去看看。<\/h1>/);
+assert.doesNotMatch(home, /像素冒险手[账帐]|牧羊的个人博客/);
+const homeBody = home.split('<body>')[1];
+assert.equal((homeBody.match(/像一场缓慢而长久的冒险。/g) ?? []).length, 1, 'only one introduction in visible content');
+assert.equal((homeBody.match(/剑与魔法/g) ?? []).length, 1, 'only one site wordmark');
+assert.match(home, /class="camp"[^>]*aria-hidden="true"/, 'decorative scene stays out of the accessibility tree');
 const bootstrap = home.match(/<script[^>]*data-blog-theme[^>]*>([\s\S]*?)<\/script>/)[1];
 
 function themeFixture(saved, systemDark, blocked = false) {

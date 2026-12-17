@@ -1,0 +1,13 @@
+---
+import { name, route } from '../lib/blog';
+---
+<a class="brand" href={route()}>
+  <span class="brand-mark" aria-hidden="true">
+    <img src={route('art/traveler.png')} width="34" height="34" alt="" />
+    <svg class="brand-sword" viewBox="0 0 48 48" fill="none" shape-rendering="crispEdges">
+      <path class="brand-blade" d="M34 30l10-10" stroke="#fff4d5" stroke-width="2"/>
+      <path class="brand-flash" d="M44 14h2v3h3v2h-3v3h-2v-3h-3v-2h3Z" fill="#ffcc81"/>
+    </svg>
+  </span>
+  <span class="brand-name">{name}</span>
+</a>

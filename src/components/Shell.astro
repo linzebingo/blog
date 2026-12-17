@@ -1,5 +1,6 @@
 ---
 import '../styles/site.css';
+import Brand from './Brand.astro';
 import ThemeHead from './ThemeHead.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { absolute, name, route, siteDescription } from '../lib/blog';
@@ -13,7 +14,7 @@ interface Props {
   layout?: 'wide' | 'reading';
 }
 const { title, description = siteDescription, current, noindex, published, modified, layout = 'wide' } = Astro.props;
-const pageTitle = title ? title + ' · ' + name : name + ' · 牧羊的个人博客';
+const pageTitle = title ? title + ' · ' + name : name;
 const canonical = absolute(Astro.url.pathname, Astro.site);
 const socialImage = absolute(route('art/camp.webp'), Astro.site);
 const structured = published ? {
@@ -54,10 +55,7 @@ const links = [
     <a href="#main" class="skip-link">跳到内容</a>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href={route()}>
-          <img src={route('art/traveler.png')} width="34" height="34" alt="" />
-          <span>{name}</span><small>牧羊的个人博客</small>
-        </a>
+        <Brand />
         <div class="header-actions">
           <nav aria-label="主导航">
             {links.map(link => <a href={link.href} aria-current={current === link.id ? 'page' : undefined}>{link.text}</a>)}
@@ -70,8 +68,7 @@ const links = [
       <slot />
     </main>
     <footer class="wrap site-footer">
-      <span>{name} · 牧羊</span>
-      <div><a href={route('rss.xml')}>RSS</a><a href="https://github.com/linzebingo/blog">GitHub</a></div>
+      <nav aria-label="订阅与站外链接"><a href={route('rss.xml')}>RSS</a><a href="https://github.com/linzebingo">GitHub</a></nav>
     </footer>
   </body>
 </html>
