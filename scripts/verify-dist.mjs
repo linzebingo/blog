@@ -9,7 +9,7 @@ const origin = 'https://linzebingo.github.io';
 const base = '/blog/';
 const site = origin + base;
 const paths = [
-  '', 'about/', 'archive/', 'debug-gulp-task-in-vscode/', 'javascript-number-precision/',
+  '', 'about/', 'posts/', 'debug-gulp-task-in-vscode/', 'javascript-number-precision/',
   'typescript-extends/', 'jquery-ts-declaration/',
 ];
 const oldPosts = paths.slice(3);
@@ -76,7 +76,8 @@ assert.match(text('javascript-number-precision/index.html'), /IEEE754_floating.*
 assert.deepEqual(all.filter(file => /\.m?js$/.test(file)), [join(dist, 'sw.js')], 'only the retired worker endpoint may be a standalone JS file');
 const home = text('index.html');
 assert.match(home, /<h1 id="journal-title">前方，尽是心动的未知<\/h1>/);
-assert.match(home, /<h2 id="latest-title">文章<\/h2>/);
+assert.match(home, /<h2 id="latest-title">文章<\/h2>/, 'the homepage list keeps its plain section heading');
+assert.doesNotMatch(home, /冒险日志/);
 assert.match(home, /<div class="trail-world" aria-hidden="true">/, 'the full-width landscape is decorative');
 assert.match(home, /<header class="site-header site-header--home">/, 'homepage navigation belongs to the banner');
 for (const page of paths.slice(1)) {
@@ -103,6 +104,7 @@ const rows = [...listing.matchAll(/<li>([\s\S]*?)<\/li>/g)];
 const articleCount = (rss.match(/<item>/g) ?? []).length;
 assert.equal(rows.length, Math.min(6, articleCount), 'homepage lists up to six published posts');
 for (const [, row] of rows) {
+  assert.doesNotMatch(row, /<svg\b|class="post-open"/, 'keep decorative icons out of the reading list');
   assert.match(row, /<h3><a[^>]+>[\s\S]*?<\/a><\/h3>\s*<time datetime="\d{4}-\d{2}-\d{2}">/, 'title precedes date in reading order');
 }
 assert.equal(/class="post-list-more arrow-link"/.test(home), articleCount > rows.length, 'archive link appears only if more posts exist');

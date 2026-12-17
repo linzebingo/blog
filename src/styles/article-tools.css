@@ -39,23 +39,26 @@
 }
 
 /* Outline navigation is rendered only on article pages. */
-.desktop-outline { font-size: .83rem; padding-top: 120px; }
+.desktop-outline { font-size: .78rem; padding-top: 8px; opacity: .72; transition: opacity var(--dur-base) var(--ease); }
+.desktop-outline:hover { opacity: 1; }
 .desktop-outline nav {
   position: sticky; top: 32px; max-height: calc(100svh - 64px); overflow: auto;
-  border-inline-start: 1px solid var(--line); padding: 0 4px 4px 18px;
+  border-inline-start: 1px solid var(--line); padding: 0 4px 4px 16px;
 }
-.desktop-outline h2 { font: 600 .86rem/1.35 var(--sans); color: var(--ink); letter-spacing: .02em; margin-bottom: 12px; }
+.desktop-outline h2 { font: 500 .76rem/1.3 var(--sans); color: var(--muted); letter-spacing: .04em; margin-bottom: 10px; }
 .desktop-outline li, .mobile-outline li { position: relative; }
-.desktop-outline li + li, .mobile-outline li + li { margin-top: 8px; }
-.desktop-outline a, .mobile-outline a { display: block; text-decoration: none; color: var(--muted); overflow-wrap: anywhere; line-height: 1.45; }
+.desktop-outline li + li { margin-top: 6px; }
+.mobile-outline li + li { margin-top: 8px; }
+.desktop-outline a, .mobile-outline a { display: block; text-decoration: none; color: var(--muted); overflow-wrap: anywhere; line-height: 1.4; }
+.desktop-outline a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .desktop-outline a:hover, .mobile-outline a:hover { color: var(--accent); }
 .desktop-outline a[aria-current="location"] { color: var(--accent); font-weight: 500; }
 .desktop-outline a[aria-current="location"]::before {
-  content: ""; position: absolute; inset-inline-start: -19px; top: 2px; bottom: 2px;
+  content: ""; position: absolute; inset-inline-start: -17px; top: 2px; bottom: 2px;
   width: 2px; background: var(--accent); border-radius: 1px;
 }
 .subheading { padding-inline-start: 12px; }
-.subheading a[aria-current="location"]::before { inset-inline-start: -31px; }
+.subheading a[aria-current="location"]::before { inset-inline-start: -29px; }
 .mobile-outline { display: none; }
 @media (max-width: 860px) {
   .desktop-outline { display: none; }

@@ -31,7 +31,7 @@ const hasMore = entries.length > latest.length;
         {post.data.description && <p>{post.data.description}</p>}
       </li>)}
     </ul>
-    {hasMore && <a class="post-list-more arrow-link" href={route('archive/')}>全部文章 <span class="arrow" aria-hidden="true">→</span></a>}
+    {hasMore && <a class="post-list-more arrow-link" href={route('posts/')}>全部文章 <span class="arrow" aria-hidden="true">→</span></a>}
   </section>
   <CampBehavior />
 </Shell>

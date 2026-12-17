@@ -1,8 +1,9 @@
 ---
+import '../styles/prose.css';
 import '../styles/article-tools.css';
 import { render, type CollectionEntry } from 'astro:content';
 import Shell from '../components/Shell.astro';
-import { dateLabel, postPath, posts, readingMinutes, route } from '../lib/blog';
+import { dateLabel, postPath, posts, readingMinutes } from '../lib/blog';
 
 export async function getStaticPaths() {
   const entries = await posts();
@@ -26,14 +27,16 @@ const minutes = readingMinutes(post.body);
   <div class="read-progress" aria-hidden="true"></div>
   <div class="article-grid">
     <article>
-      <a class="back arrow-link arrow-link--back" href={route('archive/')}><span class="arrow" aria-hidden="true">←</span> 文章归档</a>
       <header class="article-header">
-        {tags.length > 0 && <p class="eyebrow">{tags.join(' / ')}</p>}
         <h1>{title}</h1>
-        <p class="meta">牧羊 <span aria-hidden="true">·</span> <time datetime={dateLabel(date)}>{dateLabel(date)}</time> <span aria-hidden="true">·</span> 约 {minutes} 分钟</p>
+        <p class="meta">
+          <time datetime={dateLabel(date)}>{dateLabel(date)}</time>
+          <span aria-hidden="true">·</span> 约 {minutes} 分钟
+          {tags.length > 0 && <><span aria-hidden="true">·</span> <span class="meta-tags">{tags.join(' / ')}</span></>}
+        </p>
       </header>
       {outline.length > 0 && <details class="mobile-outline">
-        <summary>本文目录</summary>
+        <summary>目录</summary>
         <ul role="list">{outline.map(h => <li class:list={[{ subheading: h.depth === 3 }]}><a href={'#' + h.slug}>{h.text}</a></li>)}</ul>
       </details>}
       <div class="prose"><Content /></div>
@@ -46,7 +49,7 @@ const minutes = readingMinutes(post.body);
       </nav>}
     </article>
     {outline.length > 0 && <aside class="desktop-outline">
-      <nav aria-label="本文目录"><h2>本文目录</h2>
+      <nav aria-label="目录"><h2>目录</h2>
         <ul role="list">{outline.map(h => <li class:list={[{ subheading: h.depth === 3 }]}><a href={'#' + h.slug}>{h.text}</a></li>)}</ul>
       </nav>
     </aside>}

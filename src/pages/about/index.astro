@@ -1,4 +1,5 @@
 ---
+import '../../styles/prose.css';
 import Shell from '../../components/Shell.astro';
 import Camp from '../../components/Camp.astro';
 import { Content as OriginalAbout } from '../../content/about-original.md';
@@ -12,6 +13,6 @@ import { route } from '../../lib/blog';
   <div class="prose about-copy">
     <OriginalAbout />
     <h2>这里写什么</h2>
-    <p>AI and Me、工程实践和零散的随笔。旧文留在<a href={route('archive/')}>文章归档</a>。</p>
+    <p>AI and Me、工程实践和零散的随笔。旧文留在<a href={route('posts/')}>全部文章</a>。</p>
   </div>
 </Shell>

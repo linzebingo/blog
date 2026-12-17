@@ -1,0 +1,61 @@
+/* Reading surfaces only. The homepage does not need these rules. */
+.prose { color: var(--reading-ink); font-size: 1.03rem; line-height: 1.82; letter-spacing: .01em; font-kerning: normal; min-width: 0; overflow-wrap: anywhere; }
+.prose :is(h2, h3, h4) { position: relative; margin: 1.55em 0 .55em; color: var(--ink); line-height: 1.36; scroll-margin-top: 28px; }
+.prose > :first-child { margin-top: 0; }
+.prose h2 { font-size: 1.48rem; }
+.prose h3 { font-size: 1.2rem; }
+.prose p { text-wrap: pretty; }
+.prose p, .prose ul, .prose ol, .prose pre, .prose blockquote { margin: 0 0 1em; }
+.prose ul, .prose ol { padding-inline-start: 1.45em; }
+.prose ul { list-style: disc; }
+.prose li + li { margin-top: .28em; }
+.prose li > :is(ul, ol) { margin-bottom: .35em; }
+.prose a, .back, .source-links a { color: var(--accent); }
+.prose a:hover { text-decoration-thickness: .12em; }
+
+/* Heading anchor link */
+.heading-anchor {
+  position: absolute; inset-inline-start: -1.15em; top: 0; width: 1.15em;
+  text-decoration: none; color: var(--muted); opacity: 0; font-family: var(--sans); font-weight: 400;
+}
+.prose :is(h2, h3):hover .heading-anchor, .heading-anchor:focus-visible, .heading-anchor[data-copied] { opacity: 1; }
+.heading-anchor[data-copied] { color: var(--accent); }
+
+/* Code blocks and copy button */
+.code-wrap { position: relative; margin: 0 0 1.15em; }
+.code-wrap pre { margin: 0; }
+.prose pre {
+  max-width: 100%; overflow: auto; border: 1px solid var(--line);
+  padding: 16px 20px; border-radius: 8px; font-size: .86rem; line-height: 1.62;
+  background-color: var(--code-bg) !important;
+}
+:root[data-theme="dark"] .astro-code, :root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--code-bg) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .astro-code, :root:not([data-theme]) .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--code-bg) !important;
+  }
+}
+.prose :not(pre) > code { color: var(--accent); background: var(--panel); padding: 2px 6px; border-radius: 4px; font-size: .86em; }
+.prose blockquote {
+  border-inline-start: 3px solid var(--accent); margin-inline: 0;
+  padding: 12px 18px; border-radius: 0 6px 6px 0;
+  background: var(--panel-soft); color: var(--muted); font-size: .95em;
+}
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose img { margin-block: 24px; border-radius: 6px; border: 1px solid var(--line); }
+.prose img[data-zoomable] { cursor: zoom-in; }
+.prose table { display: block; max-width: 100%; overflow: auto; border-collapse: collapse; margin-block: 1.25em; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.prose th { background: var(--panel); font-weight: 600; text-align: left; }
+.prose td, .prose th { padding: 8px 12px; border: 1px solid var(--line); }
+.prose tbody tr:hover { background: var(--panel-soft); }
+
+@media (max-width: 620px) {
+  .prose { font-size: 1.05rem; line-height: 1.86; }
+  .prose h2 { font-size: 1.4rem; }
+  .prose h3 { font-size: 1.18rem; }
+  .prose pre { padding: 14px 16px; }
+}
