@@ -14,30 +14,19 @@
       const dark = theme === 'dark';
       if (root.dataset.theme !== theme) root.dataset.theme = theme;
       doc.querySelector('meta[name="theme-color"]').content = dark ? '#111827' : '#f8f4ea';
-      if (toggle) {
-        const label = dark ? '切换到浅色模式' : '切换到夜间模式';
-        toggle.setAttribute('aria-pressed', String(dark));
-        toggle.setAttribute('aria-label', label);
-        toggle.setAttribute('title', label);
-      }
+      if (toggle) toggle.querySelector(`[value="${theme}"]`).checked = true;
     };
     apply();
     scheme.addEventListener('change', apply);
     doc.addEventListener('DOMContentLoaded', () => {
       toggle = doc.querySelector('[data-theme-toggle]');
       if (toggle) {
-        toggle.addEventListener('click', () => {
-          choice = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        toggle.addEventListener('change', ({ target }) => {
+          choice = target.value;
           try { localStorage.setItem(key, choice); } catch {}
-          if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            root.dataset.themeSwitching = '';
-            doc.startViewTransition(apply).finished.finally(() => { delete root.dataset.themeSwitching; });
-          } else {
-            apply();
-          }
+          apply();
         });
         apply();
-        toggle.hidden = false;
       }
     }, { once: true });
   })();

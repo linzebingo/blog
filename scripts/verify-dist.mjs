@@ -68,7 +68,9 @@ for (const page of paths) {
   }
 }
 assert.match(text('404.html'), /name="robots" content="noindex"/);
-assert.match(text('about/index.html'), /<h1>关于我<\/h1>/);
+const about = text('about/index.html');
+assert.match(about, /<h1>关于我<\/h1>/);
+assert.doesNotMatch(about, /class="camp\b|--camp-(?:day|night)-desktop:/, 'the about page does not reuse the homepage illustration');
 assert.ok(text('robots.txt').includes('Sitemap: ' + site + 'sitemap.xml'));
 assert.match(text('jquery-ts-declaration/index.html'), /JQueryStatic/);
 assert.ok(text('debug-gulp-task-in-vscode/index.html').includes('id="第一步：添加配置"'));
@@ -76,7 +78,7 @@ assert.match(text('javascript-number-precision/index.html'), /IEEE754_floating.*
 assert.deepEqual(all.filter(file => /\.m?js$/.test(file)), [join(dist, 'sw.js')], 'only the retired worker endpoint may be a standalone JS file');
 const home = text('index.html');
 assert.match(home, /<h1 id="journal-title">前方，尽是心动的未知<\/h1>/);
-assert.match(home, /<h2 id="latest-title">文章<\/h2>/, 'the homepage list keeps its plain section heading');
+assert.match(home, /<h2 id="latest-title">文章<\/h2>/, 'the list keeps a heading for assistive technology');
 assert.doesNotMatch(home, /冒险日志/);
 assert.match(home, /<div class="trail-world" aria-hidden="true">/, 'the full-width landscape is decorative');
 assert.match(home, /<header class="site-header site-header--home">/, 'homepage navigation belongs to the banner');
@@ -114,6 +116,8 @@ const homeBody = home.split(/<body[^>]*>/)[1];
 assert.equal((homeBody.match(/这就是我的冒险！/g) ?? []).length, 1, 'only one introduction in visible content');
 assert.equal((homeBody.match(/剑与魔法/g) ?? []).length, 1, 'only one site wordmark');
 assert.match(home, /class="camp"[^>]*aria-hidden="true"/, 'decorative scene stays out of the accessibility tree');
+assert.match(home, /<div class="theme-switch"[^>]*data-theme-toggle[^>]*>/, 'theme control ships in the initial header');
+assert.doesNotMatch(home, /<div class="theme-switch"[^>]*\bhidden\b/, 'initial header must reserve the theme control width');
 const bootstrap = home.match(/<script[^>]*data-blog-theme[^>]*>([\s\S]*?)<\/script>/)[1];
 
 function themeFixture(saved, systemDark, blocked = false) {
@@ -125,10 +129,16 @@ function themeFixture(saved, systemDark, blocked = false) {
     getItem: key => { if (blocked) throw Error('storage off'); return values.get(key); },
     setItem: (key, val) => { if (blocked) throw Error('storage off'); values.set(key, val); },
   };
+  const radios = {};
+  for (const value of ['light', 'dark']) {
+    radios[`[value="${value}"]`] = {
+      value,
+      set checked(state) { if (state) toggle.selected = value; },
+    };
+  }
   const toggle = {
-    hidden: true,
-    setAttribute: (key, value) => { toggle[key] = value; },
-    addEventListener: (key, fn) => { handlers[key] = fn; },
+    querySelector: selector => radios[selector],
+    addEventListener: (key, fn) => { handlers['theme-' + key] = fn; },
   };
   const scheme = { matches: systemDark, addEventListener: (key, fn) => { handlers[key] = fn; } };
   const document = {
@@ -137,28 +147,28 @@ function themeFixture(saved, systemDark, blocked = false) {
     addEventListener: (key, fn) => { handlers[key] = fn; },
   };
   runInNewContext(bootstrap, { document, matchMedia: () => scheme, localStorage: storage });
-  assert.equal(toggle.hidden, true, 'works lazily without blocking theme paint');
+  assert.ok(root.dataset.theme, 'theme paints before controls bind');
   handlers.DOMContentLoaded();
-  assert.equal(toggle.hidden, false, 'toggle is available only if scripting works');
+  assert.equal(toggle.selected, root.dataset.theme, 'controls reflect the initial paint');
   return { root, handlers, scheme, toggle, meta, values };
 }
 
 const system = themeFixture(undefined, true);
 assert.equal(system.root.dataset.theme, 'dark');
-assert.equal(system.toggle['aria-pressed'], 'true');
+assert.equal(system.toggle.selected, 'dark');
 system.scheme.matches = false;
 system.handlers.change();
 assert.equal(system.root.dataset.theme, 'light');
-system.handlers.click();
+system.handlers['theme-change']({ target: { value: 'dark' } });
 assert.equal(system.values.get('sword-and-magic-theme'), 'dark');
 assert.equal(system.meta.content, '#111827');
 
 const stored = themeFixture('light', true);
 assert.equal(stored.root.dataset.theme, 'light', 'manual preference wins over OS');
 stored.handlers.change();
-assert.equal(stored.toggle['aria-pressed'], 'false');
+assert.equal(stored.toggle.selected, 'light');
 const noStorage = themeFixture(undefined, false, true);
-noStorage.handlers.click();
+noStorage.handlers['theme-change']({ target: { value: 'dark' } });
 assert.equal(noStorage.root.dataset.theme, 'dark', 'toggle still works with storage disabled');
 const sceneSource = home.match(/<script[^>]*data-camp-scene[^>]*>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(sceneSource, 'homepage includes the scene controller');

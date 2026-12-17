@@ -2,8 +2,6 @@
 import { route } from '../lib/blog';
 import CampMotion from './CampMotion.astro';
 import CampPieces from './CampPieces.astro';
-interface Props { compact?: boolean }
-const { compact = false } = Astro.props;
 const art = (file: string) => 'url("' + route('art/' + file) + '")';
 const scenes = {
   '--camp-night-desktop': art('camp.webp'),
@@ -12,12 +10,7 @@ const scenes = {
   '--camp-day-mobile': art('camp-mobile-day.webp'),
 };
 ---
-<div class:list={['camp', { compact }]} style={scenes} aria-hidden="true">
-  {compact ? <>
-    <div class="camp-scene camp-scene--day"></div>
-    <div class="camp-scene camp-scene--night"></div>
-  </> : <>
-    <CampPieces />
-    <CampMotion />
-  </>}
+<div class="camp" style={scenes} aria-hidden="true">
+  <CampPieces />
+  <CampMotion />
 </div>
