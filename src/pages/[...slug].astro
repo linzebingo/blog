@@ -50,7 +50,7 @@ const minutes = readingMinutes(post.body);
     </article>
     {outline.length > 0 && <aside class="desktop-outline">
       <nav aria-label="目录"><h2>目录</h2>
-        <ul role="list">{outline.map(h => <li class:list={[{ subheading: h.depth === 3 }]}><a href={'#' + h.slug}>{h.text}</a></li>)}</ul>
+        <ul role="list">{outline.map(h => <li class:list={[{ subheading: h.depth === 3 }]}><a href={'#' + h.slug} title={h.text}>{h.text}</a></li>)}</ul>
       </nav>
     </aside>}
   </div>

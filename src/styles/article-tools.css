@@ -39,7 +39,10 @@
 }
 
 /* Outline navigation is rendered only on article pages. */
-.desktop-outline { font-size: .78rem; padding-top: 8px; opacity: .72; transition: opacity var(--dur-base) var(--ease); }
+.desktop-outline {
+  font-size: .78rem; padding: 8px 0 0 clamp(28px, 3vw, 48px); max-width: 17.5rem;
+  opacity: .72; transition: opacity var(--dur-base) var(--ease);
+}
 .desktop-outline:hover { opacity: 1; }
 .desktop-outline nav {
   position: sticky; top: 32px; max-height: calc(100svh - 64px); overflow: auto;
@@ -49,8 +52,8 @@
 .desktop-outline li, .mobile-outline li { position: relative; }
 .desktop-outline li + li { margin-top: 6px; }
 .mobile-outline li + li { margin-top: 8px; }
-.desktop-outline a, .mobile-outline a { display: block; text-decoration: none; color: var(--muted); overflow-wrap: anywhere; line-height: 1.4; }
-.desktop-outline a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.desktop-outline a, .mobile-outline a { display: block; text-decoration: none; color: var(--muted); overflow-wrap: anywhere; line-height: 1.45; }
+.desktop-outline a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 .desktop-outline a:hover, .mobile-outline a:hover { color: var(--accent); }
 .desktop-outline a[aria-current="location"] { color: var(--accent); font-weight: 500; }
 .desktop-outline a[aria-current="location"]::before {
@@ -60,11 +63,11 @@
 .subheading { padding-inline-start: 12px; }
 .subheading a[aria-current="location"]::before { inset-inline-start: -29px; }
 .mobile-outline { display: none; }
-@media (max-width: 860px) {
+@media (max-width: 1160px) {
   .desktop-outline { display: none; }
   .mobile-outline {
     display: block; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 8px;
-    padding: 8px 16px; font-size: .88rem; color: var(--muted); background: var(--panel-soft);
+    padding: 8px 16px; font-size: .86rem; color: var(--muted); background: var(--panel-soft);
   }
   .mobile-outline summary { cursor: pointer; padding-block: 4px; font-weight: 500; color: var(--ink); }
   .mobile-outline ul { margin: 8px 0 8px; padding-inline-start: 1em; }
