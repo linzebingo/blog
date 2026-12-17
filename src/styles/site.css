@@ -400,15 +400,6 @@ main.home-page { width: 100%; }
 .theme-nav a { position: relative; padding: 12px 2px; color: var(--muted); font-size: .9rem; text-decoration: none; }
 .theme-nav a::after { inset: auto 0 0; height: 2px; }
 .theme-nav a[aria-current] { color: var(--accent); }
-.archive-year { display: grid; grid-template-columns: 7.3rem minmax(0, 1fr); gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--line); }
-.archive-year:last-child { margin-bottom: 48px; }
-.archive-year h2 { font-size: 1.65rem; color: var(--accent); font-variant-numeric: lining-nums; }
-.archive-year li {
-  position: relative; padding: 8px 10px; margin-inline: -10px; border-radius: 6px;
-  display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: 12px; align-items: baseline;
-}
-.archive-year li:hover { background: var(--panel-soft); }
-.archive-year a { font-weight: 500; }
 .about-copy { max-width: var(--measure); padding: 32px 0 56px; }
 .missing { padding-bottom: 64px; }
 .missing a { display: inline-block; margin-top: 12px; }
@@ -554,6 +545,5 @@ main.home-page { width: 100%; }
   .prose h3 { font-size: 1.18rem; }
   .prose pre { padding: 14px 16px; }
   .section-intro { padding-top: 32px; }
-  .archive-year { grid-template-columns: 1fr; gap: 8px; padding: 20px 0; }
-  .archive-year li { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; }
+
 }
