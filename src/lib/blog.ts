@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 
 export const name = '剑与魔法';
-export const siteDescription = '记录技术、思考与生活里的每一次探索。世界很大，值得写进冒险日志的奇遇还多着呢。';
+export const siteDescription = '把每一次思考、每一次与世界碰撞的火花都留在这里。去触碰、去连接，这就是我的冒险！';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export function route(path = '') {
