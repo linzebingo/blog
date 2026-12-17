@@ -8,6 +8,11 @@ Node.js 24 LTS。先运行 npm ci，再运行 npm run dev，打开 http://localh
 npm test 构建站点并检查旧文章路径、站内链接、SEO、RSS 和首页体积预算。
 生产预览：npm run build，然后 npm run preview。
 
+## 阅读界面
+
+首次打开会跟随系统明暗偏好，右上角可切换并记住选择。首页营地和页面过渡遵循系统的「减少动态效果」设置。
+静态 HTML 并不依赖前端框架运行时或远程字体；只有主题切换使用内联脚本。
+
 ## 发文章
 
 在 src/content/posts/<slug>/ 创建 index.md，文件头写 title、date，以及建议添加的 description。

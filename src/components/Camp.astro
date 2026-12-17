@@ -1,8 +1,18 @@
 ---
 import { route } from '../lib/blog';
+interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
+const art = (file: string) => 'url("' + route('art/' + file) + '")';
+const scenes = {
+  '--camp-night-desktop': art('camp.webp'),
+  '--camp-day-desktop': art('camp-day.webp'),
+  '--camp-night-mobile': art('camp-mobile.webp'),
+  '--camp-day-mobile': art('camp-mobile-day.webp'),
+};
 ---
-<picture class:list={['camp', { compact }]}>
-  <source media="(max-width: 620px)" srcset={route('art/camp-mobile.webp')} />
-  <img src={route('art/camp.webp')} width="920" height="440" alt="" decoding="async" fetchpriority={compact ? 'auto' : 'high'} />
-</picture>
+<div class:list={['camp', { compact }]} style={scenes} aria-hidden="true">
+  <div class="camp-scene"></div>
+  {!compact && <span class="camp-fire">
+    <i></i><i></i><i></i>
+  </span>}
+</div>

@@ -1,5 +1,7 @@
 ---
 import '../styles/site.css';
+import ThemeHead from './ThemeHead.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import { absolute, name, route, siteDescription } from '../lib/blog';
 interface Props {
   title?: string;
@@ -31,7 +33,7 @@ const links = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0d1728" />
+    <ThemeHead />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonical} />}
@@ -56,9 +58,12 @@ const links = [
           <img src={route('art/traveler.png')} width="34" height="34" alt="" />
           <span>{name}</span><small>牧羊的个人博客</small>
         </a>
-        <nav aria-label="主导航">
-          {links.map(link => <a href={link.href} aria-current={current === link.id ? 'page' : undefined}>{link.text}</a>)}
-        </nav>
+        <div class="header-actions">
+          <nav aria-label="主导航">
+            {links.map(link => <a href={link.href} aria-current={current === link.id ? 'page' : undefined}>{link.text}</a>)}
+          </nav>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
     <main id="main" class:list={['wrap', layout]}>
