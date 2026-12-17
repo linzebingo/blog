@@ -1,7 +1,7 @@
 ---
 import Archive from '../../components/Archive.astro';
-import { posts } from '../../lib/blog';
+import { postTags, posts } from '../../lib/blog';
 const entries = await posts();
-const themes = [...new Set(entries.flatMap(post => post.data.tags))];
+const themes = postTags(entries);
 ---
 <Archive {entries} {themes} />

@@ -2,7 +2,7 @@
 import '../styles/archive.css';
 import type { CollectionEntry } from 'astro:content';
 import Shell from './Shell.astro';
-import { dateLabel, postPath, route } from '../lib/blog';
+import { dateLabel, name, postPath, postTagPath, route } from '../lib/blog';
 interface Props {
   entries: CollectionEntry<'posts'>[];
   themes: string[];
@@ -11,14 +11,14 @@ interface Props {
 const { entries, themes, selected } = Astro.props;
 const years = [...new Set(entries.map(post => dateLabel(post.data.date).slice(0, 4)))];
 ---
-<Shell current="posts" title={selected ? '文章：' + selected : '全部文章'} description="按年份和主题查找「剑与星光」的所有文章。">
+<Shell current="posts" title={selected ? '文章：' + selected : '全部文章'} description={`按年份和主题查找「${name}」的所有文章。`}>
   <header class="section-intro">
     <p class="eyebrow">按时间与主题浏览</p>
     <h1>全部文章</h1>
   </header>
   <nav class="theme-nav" aria-label="文章主题">
     <a href={route('posts/')} aria-current={!selected ? 'page' : undefined}>全部</a>
-    {themes.map(theme => <a href={route('posts/tag/' + encodeURIComponent(theme) + '/')} aria-current={selected === theme ? 'page' : undefined}>{theme}</a>)}
+    {themes.map(theme => <a href={postTagPath(theme)} aria-current={selected === theme ? 'page' : undefined}>{theme}</a>)}
   </nav>
   {years.map(year => <section class="archive-year" aria-labelledby={'year-' + year}>
     <h2 id={'year-' + year}>{year}</h2>

@@ -23,12 +23,26 @@ function internalTarget(pathname) {
   return pathname.endsWith('/') ? join(path, 'index.html') : path;
 }
 
+function verifyLegacyRedirect(file, html) {
+  const suffix = file.slice(join(dist, 'archive').length, -'index.html'.length);
+  const target = new URL(base + 'posts' + suffix, origin).pathname;
+  assert.ok(existsSync(internalTarget(target)), file + ' redirect destination exists');
+  assert.ok(html.includes('http-equiv="refresh" content="0;url=' + target + '"'), file + ' redirects without JavaScript');
+  assert.ok(html.includes('rel="canonical" href="' + origin + target + '"'), file + ' canonical points to its destination');
+  assert.ok(html.includes('href="' + target + '"'), file + ' includes a manual fallback link');
+  assert.doesNotMatch(html, /<script\b/, file + ' needs no scripts');
+}
+
 const all = walk(dist);
 const templates = all.filter(file => /\.html$/.test(file));
 for (const file of templates) {
   const html = readFileSync(file, 'utf8');
   assert.ok(/<html lang="zh-CN"/.test(html), file + ' has a document language');
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1, file + ' has one h1');
+  if (file.startsWith(join(dist, 'archive') + '/')) {
+    verifyLegacyRedirect(file, html);
+    continue;
+  }
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.filter(([, attrs]) => /\bdata-blog-theme\b/.test(attrs)).length, 1, file + ' has exactly one theme bootstrap');
   for (const [, attrs, source] of scripts) {
@@ -55,8 +69,14 @@ for (const file of templates) {
     assert.ok(html.includes('id="' + decodeURIComponent(anchor) + '"'), file + ' missing anchor ' + anchor);
   }
 }
+assert.ok(existsSync(join(dist, 'archive/index.html')), 'legacy archive landing page still exists');
+for (const file of templates.filter(file => file.startsWith(join(dist, 'posts/tag') + '/'))) {
+  const legacy = file.replace(join(dist, 'posts'), join(dist, 'archive'));
+  assert.ok(existsSync(legacy), 'tag keeps a legacy entry point: ' + legacy);
+}
 const sitemap = text('sitemap.xml');
 const rss = text('rss.xml');
+assert.ok(!sitemap.includes('<loc>' + site + 'archive/'), 'sitemap only lists canonical pages');
 for (const page of paths) {
   const html = text(page + 'index.html');
   assert.ok(html.includes('rel="canonical" href="' + site + page + '"'), 'canonical ' + page);
@@ -204,8 +224,12 @@ const css = [...home.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"/g)]
   .map(([, href]) => internalTarget(href));
 assert.ok(css.length > 0, 'homepage budgets include the stylesheets it actually loads');
 for (const file of css) assert.doesNotMatch(readFileSync(file, 'utf8'), /@view-transition\s*\{/, 'do not opt the homepage into cross-document fades again');
+const displayFont = 'fonts/fusion-pixel/display.woff2';
+const displayFontBytes = statSync(join(dist, displayFont)).size;
+assert.ok(displayFontBytes <= 8 * 1024, 'display font stays below 8 KiB');
+assert.ok(css.some(file => readFileSync(file, 'utf8').includes(base + displayFont)), 'homepage uses the local display font');
 const homeBytes = (art) => Buffer.byteLength(home) + css.reduce((total, file) => total + statSync(file).size, 0) +
-  statSync(join(dist, 'art', art)).size + statSync(join(dist, 'art', 'traveler.png')).size;
+  displayFontBytes + statSync(join(dist, 'art', art)).size + statSync(join(dist, 'art', 'traveler.png')).size;
 for (const variant of ['camp.webp', 'camp-day.webp', 'camp-mobile.webp', 'camp-mobile-day.webp']) {
   assert.ok(home.includes('/blog/art/' + variant), 'missing scene ' + variant);
   assert.ok(homeBytes(variant) <= (variant.includes('mobile') ? 60 : 70) * 1024, variant + ' exceeds home budget');

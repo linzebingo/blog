@@ -1,4 +1,6 @@
 /* Local Fusion Pixel 12px (OFL-1.1) core chunks for display headings */
+/* Fast path for current headings; source shards supply any new characters. */
+@font-face { font-family: "Pixel Display"; src: url("/blog/fonts/fusion-pixel/display.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "FP1"; src: url("/blog/fonts/fusion-pixel/b81195c44dc9d92c.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "FP2"; src: url("/blog/fonts/fusion-pixel/cbf56e609122dade.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "FP3"; src: url("/blog/fonts/fusion-pixel/a7cfd960fed4f039.woff2") format("woff2"); font-display: swap; }
@@ -20,7 +22,7 @@
   --line-strong: light-dark(rgba(62, 48, 36, .2), rgba(242, 235, 221, .16));
   --selection: light-dark(rgba(138, 73, 42, .18), rgba(255, 202, 129, .24));
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --pixel: "FP1", "FP2", "FP3", "FP4", "FP5", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --pixel: "Pixel Display", "FP1", "FP2", "FP3", "FP4", "FP5", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   --serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .25, 1);
@@ -136,14 +138,9 @@ ul { list-style: none; padding: 0; }
 .arrow-link { display: inline-flex; align-items: center; gap: 5px; }
 .arrow-link .arrow { display: inline-block; transition: transform var(--dur-fast) var(--ease); }
 .arrow-link:hover .arrow { transform: translateX(3px); }
-.arrow-link--back:hover .arrow { transform: translateX(-3px); }
 
 /* The camp is decoration. The journal stays readable without it. */
 .hero { min-height: 312px; display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); align-items: center; position: relative; }
-.hero::after {
-  content: ""; position: absolute; inset: auto 0 0; height: 1px;
-  background: linear-gradient(90deg, var(--line), var(--line) 55%, transparent);
-}
 main.home-page { width: 100%; }
 .hero-stage {
   position: relative; isolation: isolate; overflow: clip; container-type: inline-size;
@@ -208,7 +205,6 @@ main.home-page { width: 100%; }
 .trail-grass { fill: light-dark(#90895f, #526454); opacity: .69; }
 .trail-grass, .camp-grass { transform-box: fill-box; transform-origin: center bottom; }
 .hero--home { min-height: 280px; }
-.hero--home::after { content: none; }
 .hero-copy { padding: 32px 0; position: relative; z-index: 1; }
 .hero-copy > p:not(.eyebrow), .section-intro > p:not(.eyebrow) { color: var(--muted); margin-top: 16px; max-width: 32rem; text-wrap: pretty; }
 .hero--home .hero-copy > p:not(.eyebrow) { font-family: var(--pixel); font-weight: 400; font-size: 1rem; line-height: 1.75; letter-spacing: .04em; }

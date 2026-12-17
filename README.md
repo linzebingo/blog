@@ -11,7 +11,11 @@ npm test 构建站点并检查旧文章路径、站内链接、SEO、RSS 和首�
 ## 阅读界面
 
 首次打开会跟随系统明暗偏好，右上角可切换并记住选择。首页营地和页面过渡遵循系统的「减少动态效果」设置。
-静态 HTML 并不依赖前端框架运行时或远程字体；只有主题切换使用内联脚本。
+静态 HTML 不依赖前端框架运行时或远程字体。主题切换、首页动效和文章阅读辅助使用少量内联脚本。
+
+站名、首页文案或固定页标题改动时，可以更新像素字体子集：先运行 `npm run build`，再用装有
+`fonttools[woff]==4.60.2` 的 Python 运行 `python3 scripts/subset-display-font.py`。输出文件是
+`public/fonts/fusion-pixel/display.woff2`；现有原字体仍能提供新字形，日常发文章不必重新生成。
 
 ## 发文章
 
@@ -34,4 +38,4 @@ npm test 构建站点并检查旧文章路径、站内链接、SEO、RSS 和首�
 
 保留三个源码中的旧文章、关于页和原路径。jquery-ts-declaration 的源码不在旧 master，
 正文及日期从 origin/gh-pages 的 rss.xml 恢复，原文代码高亮标签转换为 Markdown。
-旧 Gatsby 注册的 sw.js 是退役入口，不向新页面注册 worker。
+旧 Gatsby 注册的 sw.js 是退役入口，不向新页面注册 worker。旧 `/blog/archive/` 与标签地址会跳到新的文章列表。

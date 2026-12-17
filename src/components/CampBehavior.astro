@@ -2,7 +2,7 @@
   (() => {
     const doc = document;
     const stage = doc.querySelector('.hero-stage');
-    const camp = stage?.querySelector('.camp:not(.compact)');
+    const camp = stage?.querySelector('.camp');
     if (!camp) return;
     let inView = true;
     const update = () => stage.classList.toggle('is-paused', !inView || doc.hidden);

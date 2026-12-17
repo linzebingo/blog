@@ -1,10 +1,10 @@
 ---
 import Archive from '../../../components/Archive.astro';
-import { posts } from '../../../lib/blog';
+import { postTags, posts } from '../../../lib/blog';
 
 export async function getStaticPaths() {
   const entries = await posts();
-  const themes = [...new Set(entries.flatMap(post => post.data.tags))];
+  const themes = postTags(entries);
   return themes.map(selected => ({
     params: { tag: selected },
     props: { selected, themes, entries: entries.filter(post => post.data.tags.includes(selected)) },

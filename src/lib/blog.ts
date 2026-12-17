@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const name = '剑与星光';
 export const siteDescription = '把每一次思考、每一次与世界碰撞的火花都留在这里。去触碰、去连接，这就是我的冒险！';
@@ -15,6 +15,14 @@ export function absolute(path: string, site: URL | undefined) {
 
 export function postPath(id: string) {
   return route(id.split('/').map(encodeURIComponent).join('/') + '/');
+}
+
+export function postTagPath(tag: string) {
+  return route('posts/tag/' + encodeURIComponent(tag) + '/');
+}
+
+export function postTags(entries: readonly CollectionEntry<'posts'>[]) {
+  return [...new Set(entries.flatMap(post => post.data.tags))];
 }
 
 export function dateLabel(date: Date) {
