@@ -114,7 +114,7 @@ assert.equal(/class="post-list-more arrow-link"/.test(home), articleCount > rows
 assert.doesNotMatch(home, /像素冒险手[账帐]|牧羊的个人博客/);
 const homeBody = home.split(/<body[^>]*>/)[1];
 assert.equal((homeBody.match(/这就是我的冒险！/g) ?? []).length, 1, 'only one introduction in visible content');
-assert.equal((homeBody.match(/剑与魔法/g) ?? []).length, 1, 'only one site wordmark');
+assert.equal((homeBody.match(/剑与星光/g) ?? []).length, 1, 'only one site wordmark');
 assert.match(home, /class="camp"[^>]*aria-hidden="true"/, 'decorative scene stays out of the accessibility tree');
 assert.match(home, /<div class="theme-switch"[^>]*data-theme-toggle[^>]*>/, 'theme control ships in the initial header');
 assert.doesNotMatch(home, /<div class="theme-switch"[^>]*\bhidden\b/, 'initial header must reserve the theme control width');

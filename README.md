@@ -1,4 +1,4 @@
-# 剑与魔法
+# 剑与星光
 
 牧羊的个人博客。Astro 静态站，正式地址：https://linzebingo.github.io/blog/ 。
 

@@ -11,7 +11,7 @@ interface Props {
 const { entries, themes, selected } = Astro.props;
 const years = [...new Set(entries.map(post => dateLabel(post.data.date).slice(0, 4)))];
 ---
-<Shell current="posts" title={selected ? '文章：' + selected : '全部文章'} description="按年份和主题查找「剑与魔法」的所有文章。">
+<Shell current="posts" title={selected ? '文章：' + selected : '全部文章'} description="按年份和主题查找「剑与星光」的所有文章。">
   <header class="section-intro">
     <p class="eyebrow">按时间与主题浏览</p>
     <h1>全部文章</h1>

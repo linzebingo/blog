@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 
-export const name = '剑与魔法';
+export const name = '剑与星光';
 export const siteDescription = '把每一次思考、每一次与世界碰撞的火花都留在这里。去触碰、去连接，这就是我的冒险！';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
