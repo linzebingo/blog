@@ -15,12 +15,15 @@ npm test 构建站点并检查旧文章路径、站内链接、SEO、RSS 和首�
 正文用 Markdown，有图就放在文章目录并用相对路径引用。首页不会要求文章封面。
 仅把确认要公开的材料提交到这个仓库，不要把个人工作台或未发表草稿链接到构建上。
 
-## 切换 GitHub Pages
+## 发布到 GitHub Pages
 
-当前迁移不会变更线上站。合并后，在仓库 Settings → Pages 选择 GitHub Actions，
-再从 master 手动运行 Blog checks and Pages。普通 push 或 PR 只验证构建。
-发布后抽查 /blog/、旧文章、/blog/rss.xml 和 /blog/sitemap.xml；如有需要可在搜索引擎控制台提交 Sitemap。
-GitHub Pages 的项目地址一直使用 /blog/。如临时回退，可把 Pages 来源恢复为旧 gh-pages 分支（该分支未改动）。
+确认文章可以公开后，推送或合并到 `master`。GitHub Actions 会自动构建、检查并发布；
+检查失败时不会部署，线上仍是上一次成功的版本。PR 只跑检查，不发布。
+在 [Blog checks and Pages](https://github.com/linzebingo/blog/actions/workflows/pages.yml) 查看进度；
+需要手动重发时，可在同一页面点 Run workflow，选择 `master`。不必提交 `dist/`，也不必推送 `gh-pages`。
+
+发布成功后访问 [博客首页](https://linzebingo.github.io/blog/) 或 `/blog/<slug>/`。
+需要撤下最近一次改动时，在 `master` 上回退对应提交，推送后会重新构建和发布。
 
 ## 迁移记录
 
