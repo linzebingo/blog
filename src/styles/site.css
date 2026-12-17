@@ -124,17 +124,17 @@ ul { list-style: none; padding: 0; }
 .theme-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .site-footer {
-  position: relative; display: grid; justify-items: center; gap: 8px;
-  padding: 21px 0 25px; color: var(--muted); font-size: .82rem; text-align: center;
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px;
+  flex-wrap: wrap; padding: 16px 0 20px; color: var(--muted); font-size: .78rem;
 }
 .site-footer::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 1px;
   background: linear-gradient(90deg, transparent, var(--line) 10%, var(--line) 90%, transparent);
 }
-.site-footer nav { justify-content: center; flex-wrap: wrap; gap: 8px 20px; }
-.site-footer a { padding-block: 4px; text-decoration: none; }
-.footer-note { letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-.footer-note span { margin-inline: 4px; }
+.site-footer nav { flex-wrap: wrap; gap: 16px; }
+.site-footer a { padding-block: 2px; text-decoration: none; }
+.footer-note { letter-spacing: .015em; font-variant-numeric: tabular-nums; }
+.footer-note span { margin-inline: 5px; opacity: .6; }
 
 /* Arrow micro-interaction */
 .arrow-link { display: inline-flex; align-items: center; gap: 5px; }
