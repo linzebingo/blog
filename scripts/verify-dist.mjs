@@ -108,6 +108,7 @@ const home = text('index.html');
 assert.match(home, /<h1 id="journal-title">前方，尽是心动的未知<\/h1>/);
 assert.match(home, /<section[^>]*id="about"[^>]*aria-labelledby="about-title"/);
 assert.match(home, /<h2 id="about-title">关于我<\/h2>/);
+assert.match(home, /<h2>关于这个博客<\/h2>/);
 assert.doesNotMatch(home, /冒险日志/);
 assert.match(home, /<div class="trail-world" aria-hidden="true">/, 'the full-width landscape is decorative');
 assert.match(home, /<header class="site-header site-header--home">/, 'homepage navigation belongs to the banner');
@@ -130,8 +131,13 @@ assert.match(home, /class="trail-orb"/, 'the sun or moon is separate from the ca
 assert.match(home, /class="camp-night-fire"/, 'night state has a fire');
 assert.match(home, /class="camp-day-fire"/, 'day state has an ash pile without the flame');
 
-assert.doesNotMatch(home, /class="post-list"|<time\b/, 'articles live on the posts page');
-assert.match(home, /class="home-intro-link arrow-link" href="\/blog\/posts\/">阅读文章/);
+const latest = home.match(/<ol class="home-posts"[^>]*>([\s\S]*?)<\/ol>/)?.[1];
+assert.ok(latest, 'the homepage renders the latest articles in the initial HTML');
+const recentLinks = [...latest.matchAll(/<a href="([^"]+)"/g)].map(([, url]) => url);
+const feedLinks = [...rss.matchAll(/<item>.*?<link>(.*?)<\/link>/gs)].map(([, url]) => new URL(url).pathname);
+assert.deepEqual(recentLinks, feedLinks.slice(0, 3), 'homepage lists only the latest three articles in feed order');
+assert.equal((latest.match(/<time datetime="(\d{4}-\d{2}-\d{2})">\1<\/time>/g) ?? []).length, recentLinks.length);
+assert.match(home, /class="home-archive-link arrow-link" href="\/blog\/posts\/">查看全部文章/);
 assert.equal((text('posts/index.html').match(/<time\b/g) ?? []).length, (rss.match(/<item>/g) ?? []).length, 'posts page lists every article');
 
 assert.doesNotMatch(home, /像素冒险手[账帐]|牧羊的个人博客/);
