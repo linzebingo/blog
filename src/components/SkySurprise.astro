@@ -1,0 +1,50 @@
+<div class="sky-surprise" data-sky-surprise aria-hidden="true">
+  <svg class="surprise-meteor" viewBox="0 0 52 22" shape-rendering="crispEdges">
+    <path fill="#a0aabf" opacity=".45" d="M0 0h12v3h10v4h10v3h9v3h-4v-2h-8V8H18V5H8V3H0z"/>
+    <path fill="#e4c595" d="M39 12h7v3h6v3h-6v4h-3v-4h-6v-3h6v-3z"/>
+    <path fill="#ffefcd" d="M43 15h3v3h-3z"/>
+  </svg>
+  <svg class="surprise-butterfly" viewBox="0 0 16 14" shape-rendering="crispEdges">
+    <g class="butterfly-wing"><path fill="#d9a45b" d="M0 1h4v2h3v6H3V7H0zm16 0h-4v2H9v6h4V7h3z"/><path fill="#f4d68e" d="M2 3h3v3H2zm9 0h3v3h-3z"/></g>
+    <path fill="#78623f" d="M7 4h2v8H7z"/>
+  </svg>
+</div>
+
+<style>
+  .sky-surprise { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .sky-surprise svg { position:absolute; opacity:0; }
+  .surprise-meteor { top:22%; left:64%; width:48px; }
+  .surprise-butterfly { top:67%; left:69%; width:17px; }
+  :global([data-theme="dark"]) .surprise-butterfly,
+  :global([data-theme="light"]) .surprise-meteor { display:none; }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-event="fly"] .surprise-meteor { animation:meteor-flight 1500ms linear both; }
+    [data-event="fly"] .surprise-butterfly { animation:butterfly-flight 3700ms ease-in-out both; }
+    [data-event="fly"] .butterfly-wing { transform-origin:center; animation:butterfly-wing 240ms steps(2) infinite; }
+  }
+  @keyframes meteor-flight { 0% {opacity:0;transform:translate(-90px,-40px)} 15%{opacity:.85} 72%{opacity:.65} 100%{opacity:0;transform:translate(130px,62px)} }
+  @keyframes butterfly-flight { 0% {opacity:0;transform:translate(-25px,14px)} 18%{opacity:.9} 42%{transform:translate(10px,-13px)} 64%{transform:translate(42px,2px)} 84%{opacity:.85} 100%{opacity:0;transform:translate(92px,-20px)} }
+  @keyframes butterfly-wing { 50%{transform:scaleX(.36)} }
+</style>
+
+<script is:inline data-sky-controller>
+  (() => {
+    const scene = document.querySelector('[data-sky-surprise]');
+    if (!scene) return;
+    const stage = scene.closest('.hero-stage'), motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false, timer;
+    const reset = () => {
+      clearTimeout(timer); scene.dataset.event = '';
+      if (!visible || document.hidden || motion.matches) return;
+      timer = setTimeout(() => {
+        scene.dataset.event = 'fly';
+        timer = setTimeout(reset, 3800);
+      }, 12000 + Math.random() * 18000);
+    };
+    document.addEventListener('visibilitychange', reset);
+    motion.addEventListener('change', reset);
+    new MutationObserver(reset).observe(document.documentElement,{attributeFilter:['data-theme']});
+    if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; reset(); }).observe(stage);
+    else { visible = true; reset(); }
+  })();
+</script>

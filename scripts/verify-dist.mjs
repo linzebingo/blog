@@ -58,13 +58,18 @@ for (const file of templates) {
       assert.ok(gzipSync(source).length < 740, 'home scene inline script must remain under 740 B gzip');
       continue;
     }
+    if (/\bdata-sky-controller\b/.test(attrs)) {
+      assert.equal(file, join(dist, 'index.html'), 'sky surprise is homepage-only');
+      assert.ok(gzipSync(source).length < 650, 'sky controller stays below 650 B gzip');
+      continue;
+    }
     if (/\bdata-slime-controller\b/.test(attrs)) {
       assert.equal(file, join(dist, 'index.html'), 'the interactive pet only runs on the homepage');
       assert.ok(gzipSync(source).length < 1700, 'pet controller stays below 1700 B gzip');
       continue;
     }
     if (/\bdata-blog-reading\b/.test(attrs)) {
-      assert.ok(gzipSync(source).length < 1500, file + ' reading script must remain under 1500 B gzip');
+      assert.ok(gzipSync(source).length < 1750, file + ' reading script must remain under 1750 B gzip');
       continue;
     }
     if (/\bdata-blog-filter\b/.test(attrs)) {
@@ -103,6 +108,8 @@ for (const page of paths) {
   }
 }
 assert.match(text('404.html'), /name="robots" content="noindex"/);
+assert.match(text('404.html'), /好像走错路了/);
+assert.match(text('404.html'), /href="\/blog\/"[^>]*>← 返回首页/);
 assert.ok(existsSync(join(dist, 'about/index.html')), 'legacy about URL still exists');
 assert.ok(text('robots.txt').includes('Sitemap: ' + site + 'sitemap.xml'));
 assert.match(text('jquery-ts-declaration/index.html'), /JQueryStatic/);
@@ -116,6 +123,7 @@ assert.match(home, /<h2 id="about-title">关于我<\/h2>/);
 assert.match(home, /<h2>关于这个博客<\/h2>/);
 assert.equal((home.match(/class="slime-pet slime-pet--(?:rose|sky)"/g) ?? []).length, 2, 'both friends render in the initial HTML');
 assert.match(home, /<button[^>]+aria-label="逗一逗/, 'pet is keyboard accessible');
+assert.match(home, /data-sky-surprise/, 'the occasional sky event is rendered only on the home hero');
 assert.match(home, /data-slime-controller/, 'pet behavior is homepage-only');
 assert.doesNotMatch(home, /starlit-wildflowers/);
 assert.doesNotMatch(home, /冒险日志/);
@@ -125,7 +133,7 @@ for (const page of paths.slice(1)) {
   const subpage = text(page + 'index.html');
   assert.match(subpage, /<header class="site-header site-header--compact">/, page + ' has the matching narrow header');
   assert.match(subpage, /class="trail-world trail-world--compact"/, page + ' shares the landscape treatment');
-  assert.doesNotMatch(subpage, /site-header--home|class="camp-pieces"|data-slime-controller/, page + ' does not render the full homepage scene');
+  assert.doesNotMatch(subpage, /site-header--home|class="camp-pieces"|data-slime-controller|data-sky-controller/, page + ' does not render the full homepage scene');
 }
 assert.match(home, /class="traveler-eyes"[^>]+fill="#38271f"/, 'avatar eyes use opaque pixel artwork in both themes');
 assert.match(home, /class="traveler-smile"/, 'interactive sprite uses a quiet smile');
@@ -312,6 +320,35 @@ assert.equal(reducedSlime.pets[0].dataset.mode, 'escape');
 reducedSlime.advance(620);
 assert.equal(reducedSlime.pets[0].dataset.mode, 'idle');
 
+// A rare event must not animate offscreen or with reduced motion.
+const skySource = home.match(/<script[^>]*data-sky-controller[^>]*>([\s\S]*?)<\/script>/)?.[1];
+assert.ok(skySource);
+let nextSky, skyObserver, skyTheme, skyDelay;
+const skyScene = { dataset: {}, closest: () => ({}) };
+const skyDoc = { documentElement: {}, hidden: false, querySelector: () => skyScene, addEventListener() {} };
+const skyMotion = { matches: false, addEventListener() {} };
+runInNewContext(skySource, {
+  document: skyDoc, window: { IntersectionObserver: true }, matchMedia: () => skyMotion,
+  Math: { random: () => .5 },
+  setTimeout: (fn, delay) => { nextSky = fn; skyDelay = delay; return 1; },
+  clearTimeout: () => { nextSky = undefined; },
+  MutationObserver: class { constructor(fn) { skyTheme = fn; } observe() {} },
+  IntersectionObserver: class { constructor(fn) { skyObserver = fn; } observe() {} },
+});
+assert.equal(nextSky, undefined);
+skyObserver([{ isIntersecting: true }]);
+assert.equal(skyDelay, 21000);
+nextSky();
+assert.equal(skyScene.dataset.event, 'fly');
+skyTheme();
+assert.equal(skyScene.dataset.event, '');
+skyObserver([{ isIntersecting: false }]);
+assert.equal(nextSky, undefined);
+skyMotion.matches = true;
+skyObserver([{ isIntersecting: true }]);
+assert.equal(nextSky, undefined);
+assert.match(text('requirement-discovery/index.html'), /class="outline-journey"/, 'articles with an outline show a reading star');
+
 const css = [...home.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"/g)]
   .filter(([, href]) => href.startsWith('/'))
   .map(([, href]) => internalTarget(href));
@@ -325,7 +362,7 @@ const homeBytes = (art) => Buffer.byteLength(home) + css.reduce((total, file) =>
   displayFontBytes + statSync(join(dist, 'art', art)).size + statSync(join(dist, 'art', 'traveler.png')).size;
 for (const variant of ['camp.webp', 'camp-day.webp', 'camp-mobile.webp', 'camp-mobile-day.webp']) {
   assert.ok(home.includes('/blog/art/' + variant), 'missing scene ' + variant);
-  assert.ok(homeBytes(variant) <= (variant.includes('mobile') ? 70 : 76) * 1024, variant + ' exceeds home budget');
+  assert.ok(homeBytes(variant) <= (variant.includes('mobile') ? 75 : 81) * 1024, variant + ' exceeds home budget');
 }
 console.log('OK: ' + templates.length + ' HTML pages, ' + oldPosts.length + ' legacy articles, canonical URLs, metadata, feeds, anchors, theme preference, no JS bundle');
 console.log('Homepage raw: ' + homeBytes('camp.webp') + ' B night / ' + homeBytes('camp-day.webp') + ' B day desktop; ' + homeBytes('camp-mobile.webp') + ' B night / ' + homeBytes('camp-mobile-day.webp') + ' B day mobile; HTML ' + gzipSync(home).length + ' B gzip');

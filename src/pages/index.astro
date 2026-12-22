@@ -2,6 +2,7 @@
 import Shell from '../components/Shell.astro';
 import Camp from '../components/Camp.astro';
 import CampBehavior from '../components/CampBehavior.astro';
+import SkySurprise from '../components/SkySurprise.astro';
 import TrailBackdrop from '../components/TrailBackdrop.astro';
 import { dateLabel, postPath, posts, route, siteDescription } from '../lib/blog';
 
@@ -10,6 +11,7 @@ const latestPosts = (await posts()).slice(0, 3);
 <Shell current="home">
   <section class="hero-stage" aria-labelledby="journal-title">
     <TrailBackdrop />
+    <SkySurprise />
     <div class="wrap hero hero--home">
       <div class="hero-copy">
         <h1 id="journal-title">前方，尽是心动的未知</h1>

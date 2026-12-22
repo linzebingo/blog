@@ -357,8 +357,6 @@ main.home-page { width: 100%; }
 .theme-nav a { position: relative; padding: 12px 2px; color: var(--muted); font-size: .9rem; text-decoration: none; }
 .theme-nav a::after { inset: auto 0 0; height: 2px; }
 .theme-nav a[aria-current] { color: var(--accent); }
-.missing { padding-bottom: 64px; }
-.missing a { display: inline-block; margin-top: 12px; }
 
 /* Motion is decoration, not a delay before reading. */
 @media (prefers-reduced-motion: no-preference) {

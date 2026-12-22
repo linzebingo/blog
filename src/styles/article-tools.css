@@ -60,6 +60,21 @@
   font-size: .78rem; padding: 8px 0 0 clamp(28px, 3vw, 48px); max-width: 17.5rem;
   opacity: .72; transition: opacity var(--dur-base) var(--ease);
 }
+/* The reading star traces the existing outline rule, not the text itself. */
+.outline-journey {
+  position:absolute; inset-block:13px 5px; inset-inline-start:clamp(28px,3vw,48px);
+  width:0; pointer-events:none; --journey:0%;
+}
+.outline-journey i {
+  position:absolute; top:var(--journey); inset-inline-start:-4px;
+  width:9px; height:9px; translate:0 -50%; background:var(--accent);
+  clip-path:polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .outline-journey i { transition:top 140ms linear; }
+  .outline-journey[data-complete] i { animation:journey-complete 900ms ease-out both; }
+}
+@keyframes journey-complete { 25% { transform:scale(1.65); filter:brightness(1.45); } 100% { transform:none; } }
 .desktop-outline:hover { opacity: 1; }
 .desktop-outline nav {
   max-height: calc(100svh - 72px); overflow: auto;

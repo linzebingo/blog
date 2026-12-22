@@ -49,6 +49,7 @@ const minutes = readingMinutes(post.body);
       </nav>}
     </article>
     {outline.length > 0 && <aside class="desktop-outline">
+      <div class="outline-journey" aria-hidden="true"><i></i></div>
       <nav aria-label="目录"><h2>目录</h2>
         <ul role="list">{outline.map(h => <li class:list={[{ subheading: h.depth === 3 }]}><a href={'#' + h.slug} title={h.text}>{h.text}</a></li>)}</ul>
       </nav>
@@ -78,9 +79,14 @@ const minutes = readingMinutes(post.body);
       const toc = [...d.querySelectorAll('.desktop-outline a[href^="#"]')];
       if (toc.length) {
         const secs = toc.map(a => d.getElementById(decodeURIComponent(a.hash.slice(1))));
+        const journey = d.querySelector('.outline-journey'), prose = d.querySelector('.prose');
         let cur, f;
         const upd = () => {
           f = 0; if (!toc[0].getClientRects().length) return;
+          const bounds = prose.getBoundingClientRect();
+          const progress = Math.max(0, Math.min(1, (110 - bounds.top) / Math.max(1, bounds.height - innerHeight + 180)));
+          journey.style.setProperty('--journey', progress * 100 + '%');
+          journey.toggleAttribute('data-complete', progress >= 1);
           const r = d.scrollingElement, end = r.scrollTop > 0 && r.scrollHeight - r.clientHeight - r.scrollTop <= 2;
           const link = toc[end ? secs.length - 1 : Math.max(0, secs.findLastIndex(s => s?.getBoundingClientRect().top <= 110))];
           if (link === cur) return;
