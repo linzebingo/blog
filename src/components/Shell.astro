@@ -1,6 +1,7 @@
 ---
 import '../styles/site.css';
 import Brand from './Brand.astro';
+import FooterSlime from './FooterSlime.astro';
 import ThemeHead from './ThemeHead.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import TrailBackdrop from './TrailBackdrop.astro';
@@ -82,6 +83,7 @@ const copyrightYears = `2018–${new Date().getUTCFullYear()}`;
       <slot />
     </main>
     <footer class="wrap site-footer">
+      {immersive && <FooterSlime />}
       <p class="footer-note">© {copyrightYears} 牧羊 <span aria-hidden="true">·</span> Powered by <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></p>
       <nav aria-label="社交与订阅">
         {footerLinks.map(link => <a href={link.href}>{link.label}</a>)}

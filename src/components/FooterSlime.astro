@@ -1,0 +1,199 @@
+---
+const friends = [
+  { color: 'rose', label: '粉色史莱姆', start: .99 },
+  { color: 'sky', label: '蓝色史莱姆', start: .01 },
+];
+---
+<div class="slime-trail" data-slime data-active="false">
+  <svg class="slime-meadow" viewBox="0 0 420 24" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">
+    <g class="meadow-grass">
+      <path d="M12 24v-7h2v5h2v-10h2v12h2v-6h2v6z M106 24v-5h2v3h2v-8h2v10h3v-5h2v5z M207 24v-5h2v3h2v-9h2v11h3v-5h2v5z M346 24v-10h2v10h2v-6h2v6h3v-8h2v8z M403 24v-6h2v6h2v-11h2v11z"/>
+      <path d="M71 24v-5h2v5z M275 24v-6h2v6z M381 24v-7h2v7z"/>
+    </g>
+    <g class="meadow-flowers">
+      <path d="M65 18h3v3h-3z M70 14h3v3h-3z M271 17h3v3h-3z M378 15h3v3h-3z"/>
+    </g>
+    <path class="meadow-stones" d="M41 24v-3h5v-2h7v2h4v3z M306 24v-3h4v-2h6v2h4v3z"/>
+  </svg>
+  <svg class="slime-friendship" viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges">
+    <path fill="currentColor" d="M11 1h2v6h2v3h6v2h-6v3h-2v6h-2v-6H9v-3H3v-2h6V7h2z"/>
+    <path fill="currentColor" opacity=".55" d="M2 3h2v2H2z M20 17h2v2h-2z"/>
+  </svg>
+  <div class="slime-playground">
+    {friends.map(friend => (
+      <div class="slime-lane">
+        <button class:list={['slime-pet', 'slime-pet--' + friend.color]} data-mode="idle" data-start={friend.start} style={`--position:${friend.start}`} type="button" aria-label={`逗一逗${friend.label}`} disabled>
+          <svg class="slime-art" viewBox="0 0 72 60" aria-hidden="true" shape-rendering="crispEdges">
+            <ellipse class="slime-shadow" cx="36" cy="58" rx="17" ry="2"/>
+            <g class="slime-bounce">
+              <g transform="translate(15 27) scale(1.32)">
+                <path class="slime-tone-1" d="M10 0h12v2h5v3h3v5h2v11h-3v4H4v-3H0V12h2V7h3V4h5z"/>
+                <path class="slime-tone-2" d="M10 2h11v2h5v4h3v5h1v8h-4v2H6v-3H2v-8h2V8h4V5h2z"/>
+                <path class="slime-tone-3" d="M11 4h10v2h4v4h3v8h-3v3H7v-2H4v-7h3V8h4z"/>
+                <path class="slime-tone-4" d="M11 5h10v3h4v5h-3v4H8v-5h2z"/>
+                <path class="slime-glint" d="M11 6h6v2h-6zM8 9h3v4H8z"/>
+                <path class="slime-tone-2" d="M5 17h3v3h16v-3h4v4h-3v2H7v-2H5z"/>
+                <g class="slime-face">
+                  <path class="slime-eyes" d="M10 12h2v4h-2zM21 12h2v4h-2z"/>
+                  <path class="slime-mouth" d="M14 16h2v2h3v-2h2v3h-7z"/>
+                  <path class="slime-closed" d="M9 14h4v1H9zM20 14h4v1h-4z"/>
+                </g>
+              </g>
+            </g>
+            <path class="slime-dream" fill="currentColor" d="M50 28h5v1l-4 4h4v1h-5v-1l4-4h-4z M60 20h4v1l-3 3h3v1h-4v-1l3-3h-3z"/>
+          </svg>
+        </button>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .slime-trail {
+    position: absolute; inset: auto auto 100% 0; width: min(100%, 23rem);
+    height: 64px; pointer-events: none;
+  }
+  .slime-meadow { position: absolute; inset: auto 0 0; width: 100%; height: 16px; }
+  .meadow-grass { fill: light-dark(#81854e,#78884d); opacity: .68; }
+  .meadow-flowers { fill: light-dark(#a7793c,#e3bf75); opacity: .85; }
+  .meadow-stones { fill: light-dark(#a6a098,#3b4758); opacity: .8; }
+  .slime-friendship { position:absolute; left:50%; bottom:42px; translate:-50% 0; width:14px; color:light-dark(#ab7435,#ffd494); opacity:0; }
+  .slime-playground { position: absolute; inset: 0; display: flex; }
+  .slime-lane { position: relative; flex: 1; min-width: 0; }
+  .slime-pet {
+    position: absolute; bottom: 0; left: calc(var(--position) * (100% - 56px));
+    width: 56px; height: 64px; padding: 0; border: 0; background: none;
+    color: var(--muted); pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .slime-pet:disabled { cursor: default; }
+  .slime-pet--rose { --tone1:#963e74; --tone2:#df6ba8; --tone3:#ff96c6; --tone4:#ffc0e0; --glint:#fff0f8; --face:#712e58; }
+  .slime-pet--sky { --tone1:#315b86; --tone2:#528fc1; --tone3:#8dc8ef; --tone4:#bce9ff; --glint:#ebfaff; --face:#29486f; }
+  .slime-tone-1 { fill: var(--tone1); }
+  .slime-tone-2 { fill: var(--tone2); }
+  .slime-tone-3 { fill: var(--tone3); }
+  .slime-tone-4 { fill: var(--tone4); }
+  .slime-glint { fill: var(--glint); }
+  .slime-art { display: block; width: 72px; height: 100%; margin-inline: -8px; overflow: visible; }
+  .slime-shadow { fill: light-dark(#526951,#050a12); opacity: .34; }
+  .slime-bounce { transform-origin: 36px 60px; }
+  .slime-face { fill: var(--face); transform: translateX(var(--gaze,0px)); }
+  .slime-closed,.slime-dream { opacity: 0; }
+  [data-mode="sleep"] .slime-bounce { transform: scale(1.12,.68); }
+  [data-mode="sleep"] :is(.slime-eyes,.slime-mouth) { opacity: 0; }
+  [data-mode="sleep"] :is(.slime-closed,.slime-dream) { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .slime-pet { transition: left 950ms cubic-bezier(.28,.7,.5,1); }
+    [data-active="true"] .slime-bounce { animation: slime-breathe 3.2s ease-in-out infinite; }
+    [data-active="true"] .slime-pet:not([data-mode="sleep"]) .slime-eyes { animation: slime-blink 6.8s steps(1) infinite; }
+    [data-active="true"] .slime-pet:not([data-mode="sleep"]) .slime-closed { animation: slime-closed-blink 6.8s steps(1) infinite; }
+    [data-active="true"] [data-mode="hop"] .slime-bounce { animation: slime-hop 950ms ease-in-out both; }
+    [data-active="true"] [data-mode="escape"] { transition-duration: 620ms; }
+    [data-active="true"] [data-mode="escape"] .slime-bounce { animation: slime-dodge 620ms ease-out both; }
+    [data-active="true"] [data-mode="sleep"] .slime-bounce { animation: slime-sleep 3.5s ease-in-out infinite; }
+    [data-active="true"] [data-mode="sleep"] .slime-dream { animation: slime-dream 2.6s steps(5) infinite; }
+    [data-active="true"][data-play="cheer"] .slime-friendship { animation: slime-cheer 1500ms ease-out both; }
+    @keyframes slime-cheer { 0%,100% { opacity:0; transform:translateY(4px) scale(.65); } 25% { opacity:1; transform:translateY(0) scale(1); } 75% { opacity:.8; transform:translateY(-8px) scale(.9); } }
+    @keyframes slime-breathe { 50% { transform: scale(1.05,.93); } }
+    @keyframes slime-blink { 0%,45%,49%,100% { opacity:1; } 46%,48% { opacity:0; } }
+    @keyframes slime-closed-blink { 0%,45%,49%,100% { opacity:0; } 46%,48% { opacity:1; } }
+    @keyframes slime-hop {
+      0%,100% { transform:none; } 12% { transform:scale(1.15,.75); }
+      32% { transform:translateY(-14px) scale(.86,1.19); } 50% { transform:translateY(-25px); }
+      80% { transform:scale(1.22,.72); }
+    }
+    @keyframes slime-dodge {
+      0%,100% { transform:none; } 15% { transform:scale(1.15,.72); }
+      47% { transform:translateY(-29px) scale(.86,1.15); } 82% { transform:scale(1.22,.74); }
+    }
+    @keyframes slime-sleep { 0%,100% { transform:scale(1.12,.68); } 50% { transform:scale(1.09,.73); } }
+    @keyframes slime-dream { 0% { transform:translateY(5px);opacity:.25; } 100% { transform:translateY(-8px);opacity:0; } }
+  }
+</style>
+
+<script is:inline data-slime-controller>
+  (() => {
+    const trail = document.querySelector('[data-slime]');
+    if (!trail) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false, active = false, last = Date.now(), roundTimer, beatTimer, round = 0, asleep = false;
+    const clamp = n => Math.min(.96, Math.max(.04, n));
+    const friends = Array.from(trail.querySelectorAll('button'), pet => {
+      let timer, hoverTimer, position = Number(pet.dataset.start);
+      const mode = value => { pet.dataset.mode = value; };
+      const reset = () => { clearTimeout(timer); clearTimeout(hoverTimer); mode('idle'); };
+      const jump = (target, escape = false) => {
+        clearTimeout(timer);
+        position = clamp(target);
+        pet.style.setProperty('--position', String(position));
+        mode(escape ? 'escape' : 'hop');
+        timer = setTimeout(() => mode('idle'), escape ? 620 : 950);
+      };
+      const dodge = event => {
+        if (pet.dataset.mode === 'escape') return;
+        const box = pet.getBoundingClientRect();
+        const away = event.clientX < box.left + box.width / 2 ? 1 : -1;
+        let target = clamp(position + away * .62);
+        if (Math.abs(target - position) < .2) target = clamp(position - away * .62);
+        wake(); stopRound();
+        pet.style.setProperty('--gaze', (target > position ? -1 : 1) + 'px');
+        jump(target, true); schedule(3400);
+      };
+      pet.disabled = false;
+      pet.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse' && !motion.matches) hoverTimer = setTimeout(() => dodge(event), 130);
+      });
+      pet.addEventListener('pointerleave', () => { clearTimeout(hoverTimer); pet.style.removeProperty('--gaze'); });
+      pet.addEventListener('click', event => { clearTimeout(hoverTimer); dodge(event); });
+      return {
+        reset, jump, sleep() { reset(); mode('sleep'); },
+        canPlay: () => !pet.matches(':focus-visible') && pet.dataset.mode === 'idle',
+        look: n => pet.style.setProperty('--gaze', n + 'px'),
+      };
+    });
+    const stopRound = () => { clearTimeout(roundTimer); clearTimeout(beatTimer); trail.dataset.play = ''; };
+    const schedule = delay => {
+      clearTimeout(roundTimer);
+      if (active && !motion.matches) roundTimer = setTimeout(play, delay);
+    };
+    // One leads, the other follows.
+    const play = () => {
+      if (!active || motion.matches) return;
+      if (Date.now() - last >= 30000) { asleep = true; stopRound(); friends.forEach(f => f.sleep()); return; }
+      if (!friends.every(f => f.canPlay())) { schedule(1800); return; }
+      trail.dataset.play = '';
+      const meeting = round === 2;
+      const pair = [[.65,.34],[.25,.75],[.96,.04]][round];
+      const first = round === 1 ? 1 : 0;
+      friends[first].jump(pair[first]);
+      beatTimer = setTimeout(() => {
+        friends[1-first].jump(pair[1-first]);
+        if (meeting) {
+          beatTimer = setTimeout(() => {
+            friends[0].look(1); friends[1].look(-1);
+            trail.dataset.play = 'cheer';
+          }, 950);
+        }
+      }, meeting ? 120 : 480);
+      round = (round + 1) % 3;
+      schedule(round === 0 ? 4700 : 3500);
+    };
+    const wake = () => {
+      last = Date.now();
+      if (asleep) { asleep = false; friends.forEach(f => f.reset()); schedule(900); }
+    };
+    const refresh = () => {
+      const next = visible && !document.hidden;
+      if (next === active) return;
+      active = next; trail.dataset.active = String(active); last = Date.now(); asleep = false;
+      stopRound(); friends.forEach(f => f.reset()); schedule(2200);
+    };
+    document.addEventListener('pointerdown', wake, { passive: true });
+    document.addEventListener('pointermove', wake, { passive: true });
+    document.addEventListener('keydown', wake);
+    window.addEventListener('scroll', wake, { passive: true });
+    document.addEventListener('visibilitychange', refresh);
+    motion.addEventListener('change', () => { stopRound(); friends.forEach(f => f.reset()); schedule(2200); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); }).observe(trail);
+    else { visible = true; refresh(); }
+  })();
+</script>

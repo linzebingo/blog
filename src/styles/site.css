@@ -300,17 +300,13 @@ main.home-page { width: 100%; }
 .home-content {
   display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
   grid-template-areas: "about latest"; gap: clamp(40px, 7vw, 104px);
-  align-items: start; padding: 46px 0 58px;
+  align-items: start; padding: 46px 0 78px;
 }
 .home-intro { grid-area: about; max-width: 22rem; scroll-margin-top: 24px; }
 .home-intro h2 { font-size: .9375rem; margin-bottom: 8px; }
 .home-intro p { color: var(--muted); font-size: .875rem; line-height: 1.75; text-wrap: pretty; }
 .home-intro p + p { margin-top: 3px; }
 .home-intro p + h2 { margin-top: 24px; }
-.home-vignette {
-  width: min(100%, 17.5rem); margin-top: 9px;
-  opacity: light-dark(.76, .94);
-}
 .home-latest { grid-area: latest; }
 .home-latest-heading h2 { font-size: .9375rem; color: var(--muted); }
 .home-archive-link { margin-top: 14px; color: var(--accent); font-size: .875rem; text-decoration: none; }
@@ -465,7 +461,7 @@ main.home-page { width: 100%; }
   .heading-anchor { position: static; margin-inline-start: .35em; opacity: .45; }
 }
 @media (max-width: 740px) {
-  .home-content { grid-template-columns: minmax(0, 1fr); grid-template-areas: "latest" "about"; gap: 36px; padding: 32px 0 44px; }
+  .home-content { grid-template-columns: minmax(0, 1fr); grid-template-areas: "latest" "about"; gap: 36px; padding: 32px 0 78px; }
   .home-intro { border-top: 1px solid var(--line); padding-top: 24px; }
 }
 @media (max-width: 620px) {
@@ -509,6 +505,29 @@ main.home-page { width: 100%; }
   .article-header { margin: 16px 0 24px; padding-bottom: 20px; }
   .section-intro { padding-top: 32px; }
 
+}
+
+
+/* Keep the desktop journal and its footer in a shorter first viewport. */
+@media (min-width: 741px) and (max-height: 820px) {
+  .has-home-banner { --banner-nav-height: 58px; }
+  .hero--home { min-height: clamp(210px, 33vh, 254px); }
+  .hero--home .hero-copy { padding-block: 21px; }
+  .hero--home h1 { font-size: clamp(1.7rem, 3vw, 2.55rem); }
+  .hero--home .hero-copy > p:not(.eyebrow) { margin-top: 10px; }
+  .hero--home .hero-copy > p:not(.eyebrow)::before { margin-bottom: 11px; }
+  .hero--home .camp { width: 99%; margin-inline-start: 1%; margin-block: -66px 5px; }
+  .home-content { padding-block: 27px 64px; }
+  .home-intro p + h2 { margin-top: 19px; }
+  .home-posts { margin-top: 9px; }
+  .home-posts li { padding-block: 8px; }
+  .home-archive-link { margin-top: 10px; }
+  .has-home-banner .site-footer { padding-block: 12px 14px; }
+}
+@media (min-width: 741px) and (max-height: 700px) {
+  .hero--home { min-height: 208px; }
+  .hero--home .camp { width: 91%; margin-inline-start: 9%; }
+  .home-content { padding-block-start: 15px; }
 }
 
 @media (max-width: 360px) {

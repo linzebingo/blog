@@ -58,6 +58,11 @@ for (const file of templates) {
       assert.ok(gzipSync(source).length < 740, 'home scene inline script must remain under 740 B gzip');
       continue;
     }
+    if (/\bdata-slime-controller\b/.test(attrs)) {
+      assert.equal(file, join(dist, 'index.html'), 'the interactive pet only runs on the homepage');
+      assert.ok(gzipSync(source).length < 1700, 'pet controller stays below 1700 B gzip');
+      continue;
+    }
     if (/\bdata-blog-reading\b/.test(attrs)) {
       assert.ok(gzipSync(source).length < 1500, file + ' reading script must remain under 1500 B gzip');
       continue;
@@ -109,8 +114,10 @@ assert.match(home, /<h1 id="journal-title">前方，尽是心动的未知<\/h1>/
 assert.match(home, /<section[^>]*id="about"[^>]*aria-labelledby="about-title"/);
 assert.match(home, /<h2 id="about-title">关于我<\/h2>/);
 assert.match(home, /<h2>关于这个博客<\/h2>/);
-assert.match(home, /<img class="home-vignette"[^>]*alt=""[^>]*loading="lazy"/, 'the homepage vignette is decorative and lazy-loaded');
-assert.ok(statSync(join(dist, 'art', 'starlit-wildflowers.webp')).size <= 30 * 1024, 'the homepage vignette stays below 30 KiB');
+assert.equal((home.match(/class="slime-pet slime-pet--(?:rose|sky)"/g) ?? []).length, 2, 'both friends render in the initial HTML');
+assert.match(home, /<button[^>]+aria-label="逗一逗/, 'pet is keyboard accessible');
+assert.match(home, /data-slime-controller/, 'pet behavior is homepage-only');
+assert.doesNotMatch(home, /starlit-wildflowers/);
 assert.doesNotMatch(home, /冒险日志/);
 assert.match(home, /<div class="trail-world" aria-hidden="true">/, 'the full-width landscape is decorative');
 assert.match(home, /<header class="site-header site-header--home">/, 'homepage navigation belongs to the banner');
@@ -118,7 +125,7 @@ for (const page of paths.slice(1)) {
   const subpage = text(page + 'index.html');
   assert.match(subpage, /<header class="site-header site-header--compact">/, page + ' has the matching narrow header');
   assert.match(subpage, /class="trail-world trail-world--compact"/, page + ' shares the landscape treatment');
-  assert.doesNotMatch(subpage, /site-header--home|class="camp-pieces"/, page + ' does not render the full homepage scene');
+  assert.doesNotMatch(subpage, /site-header--home|class="camp-pieces"|data-slime-controller/, page + ' does not render the full homepage scene');
 }
 assert.match(home, /class="traveler-eyes"[^>]+fill="#38271f"/, 'avatar eyes use opaque pixel artwork in both themes');
 assert.match(home, /class="traveler-smile"/, 'interactive sprite uses a quiet smile');
@@ -230,6 +237,81 @@ for (let i = 1; i <= 2; i++) {
   assert.equal(playCount, i, 'restart on every theme change');
   assert.equal(incidentalTransition.currentTime, 50, 'do not restart unrelated CSS transitions');
 }
+// Exercise the actual inline pet controller with a deterministic clock.
+const petSource = home.match(/<script[^>]*data-slime-controller[^>]*>([\s\S]*?)<\/script>/)?.[1];
+assert.ok(petSource);
+function petFixture(reduced = false) {
+  let time = 0, sequence = 0, observe;
+  const timers = new Map(), handlers = {};
+  const on = prefix => (event, cb) => { handlers[prefix + event] = cb; };
+  const pets = [.99, .01].map((start, index) => {
+    const values = new Map();
+    return {
+      disabled: true, dataset: { start, mode: 'idle' }, values,
+      style: { setProperty: (key, value) => values.set(key, value), removeProperty: key => values.delete(key) },
+      addEventListener: on('pet' + index + ':'), matches: () => false,
+      getBoundingClientRect: () => ({ left: 0, width: 72 }),
+    };
+  });
+  const trail = { dataset: { active: 'false' }, querySelectorAll: () => pets };
+  const document = { hidden: false, querySelector: () => trail, addEventListener: on('doc:') };
+  const motion = { matches: reduced, addEventListener: on('motion:') };
+  runInNewContext(petSource, {
+    document, matchMedia: () => motion, window: { IntersectionObserver: true, addEventListener: on('win:') },
+    IntersectionObserver: class { constructor(callback) { observe = callback; } observe() {} },
+    Date: { now: () => time },
+    setTimeout: (fn, delay) => { const id = ++sequence; timers.set(id, { fn, at: time + delay }); return id; },
+    clearTimeout: id => timers.delete(id),
+  });
+  function advance(ms) {
+    const end = time + ms;
+    while (timers.size) {
+      const [id, task] = [...timers].sort((a,b) => a[1].at - b[1].at)[0];
+      if (task.at > end) break;
+      timers.delete(id); time = task.at; task.fn();
+    }
+    time = end;
+  }
+  return { trail, pets, handlers, advance, show: inView => observe([{ isIntersecting: inView }]) };
+}
+const slime = petFixture();
+assert.ok(slime.pets.every(pet => !pet.disabled));
+slime.show(true);
+slime.advance(2200);
+assert.equal(slime.pets[0].dataset.mode, 'hop');
+slime.advance(480);
+assert.equal(slime.pets[1].dataset.mode, 'hop');
+slime.advance(3020); // Second round, blue goes first.
+assert.equal(slime.pets[1].dataset.mode, 'hop');
+slime.advance(3500 + 1070); // Third round, return to the middle and greet.
+assert.equal(slime.trail.dataset.play, 'cheer');
+assert.equal(slime.pets[0].values.get('--position'), '0.96');
+assert.equal(slime.pets[1].values.get('--position'), '0.04');
+slime.handlers['pet0:pointerenter']({ clientX: 0, pointerType: 'mouse' });
+slime.advance(130);
+assert.equal(slime.pets[0].dataset.mode, 'escape');
+assert.equal(slime.trail.dataset.play, '');
+slime.advance(620);
+assert.equal(slime.pets[0].dataset.mode, 'idle');
+slime.handlers['pet1:click']({ clientX: 70 });
+assert.equal(slime.pets[1].dataset.mode, 'escape');
+slime.advance(38000);
+assert.ok(slime.pets.every(pet => pet.dataset.mode === 'sleep'));
+slime.handlers['doc:pointermove']();
+assert.ok(slime.pets.every(pet => pet.dataset.mode === 'idle'));
+slime.show(false);
+slime.advance(35000);
+assert.equal(slime.trail.dataset.active, 'false');
+assert.ok(slime.pets.every(pet => pet.dataset.mode === 'idle'));
+const reducedSlime = petFixture(true);
+reducedSlime.show(true);
+reducedSlime.advance(25000);
+assert.ok(reducedSlime.pets.every(pet => pet.dataset.mode === 'idle'));
+reducedSlime.handlers['pet0:click']({ clientX: 12 });
+assert.equal(reducedSlime.pets[0].dataset.mode, 'escape');
+reducedSlime.advance(620);
+assert.equal(reducedSlime.pets[0].dataset.mode, 'idle');
+
 const css = [...home.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"/g)]
   .filter(([, href]) => href.startsWith('/'))
   .map(([, href]) => internalTarget(href));
@@ -243,7 +325,7 @@ const homeBytes = (art) => Buffer.byteLength(home) + css.reduce((total, file) =>
   displayFontBytes + statSync(join(dist, 'art', art)).size + statSync(join(dist, 'art', 'traveler.png')).size;
 for (const variant of ['camp.webp', 'camp-day.webp', 'camp-mobile.webp', 'camp-mobile-day.webp']) {
   assert.ok(home.includes('/blog/art/' + variant), 'missing scene ' + variant);
-  assert.ok(homeBytes(variant) <= (variant.includes('mobile') ? 60 : 70) * 1024, variant + ' exceeds home budget');
+  assert.ok(homeBytes(variant) <= (variant.includes('mobile') ? 70 : 76) * 1024, variant + ' exceeds home budget');
 }
 console.log('OK: ' + templates.length + ' HTML pages, ' + oldPosts.length + ' legacy articles, canonical URLs, metadata, feeds, anchors, theme preference, no JS bundle');
 console.log('Homepage raw: ' + homeBytes('camp.webp') + ' B night / ' + homeBytes('camp-day.webp') + ' B day desktop; ' + homeBytes('camp-mobile.webp') + ' B night / ' + homeBytes('camp-mobile-day.webp') + ' B day mobile; HTML ' + gzipSync(home).length + ' B gzip');
