@@ -109,6 +109,8 @@ assert.match(home, /<h1 id="journal-title">前方，尽是心动的未知<\/h1>/
 assert.match(home, /<section[^>]*id="about"[^>]*aria-labelledby="about-title"/);
 assert.match(home, /<h2 id="about-title">关于我<\/h2>/);
 assert.match(home, /<h2>关于这个博客<\/h2>/);
+assert.match(home, /<img class="home-vignette"[^>]*alt=""[^>]*loading="lazy"/, 'the homepage vignette is decorative and lazy-loaded');
+assert.ok(statSync(join(dist, 'art', 'starlit-wildflowers.webp')).size <= 30 * 1024, 'the homepage vignette stays below 30 KiB');
 assert.doesNotMatch(home, /冒险日志/);
 assert.match(home, /<div class="trail-world" aria-hidden="true">/, 'the full-width landscape is decorative');
 assert.match(home, /<header class="site-header site-header--home">/, 'homepage navigation belongs to the banner');

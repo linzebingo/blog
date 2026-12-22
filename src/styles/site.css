@@ -307,6 +307,10 @@ main.home-page { width: 100%; }
 .home-intro p { color: var(--muted); font-size: .875rem; line-height: 1.75; text-wrap: pretty; }
 .home-intro p + p { margin-top: 3px; }
 .home-intro p + h2 { margin-top: 24px; }
+.home-vignette {
+  width: min(100%, 17.5rem); margin-top: 9px;
+  opacity: light-dark(.76, .94);
+}
 .home-latest { grid-area: latest; }
 .home-latest-heading h2 { font-size: .9375rem; color: var(--muted); }
 .home-archive-link { margin-top: 14px; color: var(--accent); font-size: .875rem; text-decoration: none; }
