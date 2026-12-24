@@ -26,7 +26,7 @@ const structured = published ? {
   '@context': 'https://schema.org', '@type': 'BlogPosting',
   headline: title, description, mainEntityOfPage: canonical, image: socialImage,
   datePublished: published.toISOString(), dateModified: (modified ?? published).toISOString(),
-  author: { '@type': 'Person', name: author ?? '牧羊', ...(!author && { url: absolute(aboutPath, Astro.site) }) },
+  author: { '@type': 'Person', name: author ?? name, ...(!author && { url: absolute(aboutPath, Astro.site) }) },
 } : undefined;
 const links = [
   { id: 'home', text: '首页', href: route() },
@@ -84,7 +84,7 @@ const copyrightYears = `2018–${new Date().getUTCFullYear()}`;
     </main>
     <footer class="wrap site-footer">
       {immersive && <FooterSlime />}
-      <p class="footer-note">© {copyrightYears} 牧羊 <span aria-hidden="true">·</span> Powered by <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></p>
+      <p class="footer-note">© {copyrightYears} {name} <span aria-hidden="true">·</span> Powered by <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></p>
       <nav aria-label="社交与订阅">
         {footerLinks.map(link => <a href={link.href}>{link.label}</a>)}
       </nav>

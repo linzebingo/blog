@@ -157,7 +157,9 @@ assert.equal((latest.match(/<time datetime="(\d{4}-\d{2}-\d{2})">\1<\/time>/g) ?
 assert.match(home, /class="home-archive-link arrow-link" href="\/blog\/posts\/">查看全部文章/);
 assert.equal((text('posts/index.html').match(/<time\b/g) ?? []).length, (rss.match(/<item>/g) ?? []).length, 'posts page lists every article');
 
-assert.doesNotMatch(home, /像素冒险手[账帐]|牧羊的个人博客/);
+assert.doesNotMatch(home, /像素冒险手[账帐]/);
+assert.match(home, /© 2018–\d{4} 剑与星光/, "footer uses the site brand");
+assert.match(text("crossing-into-2027/index.html"), /"author":\{"@type":"Person","name":"剑与星光"/, "default article author uses the site brand");
 const homeBody = home.split(/<body[^>]*>/)[1];
 assert.equal((homeBody.match(/这就是我的冒险！/g) ?? []).length, 1, 'only one introduction in visible content');
 assert.equal((homeBody.match(/class="brand-name">剑与星光</g) ?? []).length, 1, 'only one site wordmark');
