@@ -40,7 +40,6 @@ const minutes = readingMinutes(post.body);
         <ul role="list">{outline.map(h => <li class:list={[{ subheading: h.depth === 3 }]}><a href={'#' + h.slug}>{h.text}</a></li>)}</ul>
       </details>}
       <div class="prose"><Content /></div>
-      <p class="ai-disclosure"><strong>AI 使用声明：</strong>文章配图由 ChatGPT 改写或生成，文章内容由作者撰写，ChatGPT 修改整理后，由作者二次人工整理修改。</p>
       {sources.length > 0 && <aside class="source-links" aria-label="原帖">
         <span>也发布于</span>{sources.map(source => <a href={source.url}>{source.name}</a>)}
       </aside>}
