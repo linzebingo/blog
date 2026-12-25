@@ -21,6 +21,9 @@
 .prose a, .back, .source-links a { color: var(--accent); }
 .prose a:hover { text-decoration-thickness: .12em; }
 
+.ai-disclosure { margin: 2.2rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; line-height: 1.7; }
+.ai-disclosure strong { font-weight: 600; }
+
 /* Heading anchor link */
 .heading-anchor {
   position: absolute; inset-inline-start: -1.15em; top: 0; width: 1.15em;

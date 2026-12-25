@@ -40,6 +40,9 @@ for (const file of templates) {
   const html = readFileSync(file, 'utf8');
   assert.ok(/<html lang="zh-CN"/.test(html), file + ' has a document language');
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1, file + ' has one h1');
+  const isArticle = html.includes('"@type":"BlogPosting"');
+  assert.equal((html.match(/class="ai-disclosure"/g) ?? []).length, isArticle ? 1 : 0, file + ' has the disclosure only on articles');
+  if (isArticle) assert.match(html, /class="ai-disclosure"><strong>AI 使用声明：<\/strong>/, file + ' renders the AI disclosure');
   if (file.startsWith(join(dist, 'archive') + '/')) {
     const suffix = file.slice(join(dist, 'archive').length, -'index.html'.length);
     verifyRedirect(file, html, new URL(base + 'posts' + suffix, origin).pathname);
