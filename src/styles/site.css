@@ -29,7 +29,7 @@
   --dur-fast: 140ms;
   --dur-base: 220ms;
   --dur-slow: 420ms;
-  --measure: 41rem;
+  --measure: 50rem;
   --trail-surface:
     linear-gradient(to bottom, transparent 59%, var(--bg)),
     radial-gradient(ellipse at 70% 34%, light-dark(#f5e3c6, #142542), transparent 72%),
@@ -333,17 +333,17 @@ main.home-page { width: 100%; }
   background: var(--accent); transform-origin: left; transform: scaleX(0);
   pointer-events: none;
 }
-.article-grid { max-width: var(--measure); margin-inline: auto; padding: 32px 0 72px; }
+.article-grid { max-width: var(--measure); margin-inline: auto; padding: 28px 0 64px; }
 .wrap.reading { width: min(100% - 64px, 84rem); }
 .article-grid:has(.desktop-outline) {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(12rem, 1fr);
   max-width: none; align-items: start;
 }
 .article-grid:has(.desktop-outline) article { grid-column: 2; }
 .article-grid:has(.desktop-outline) .desktop-outline { grid-column: 3; }
 .article-grid article { min-width: 0; }
-.article-header { margin: 0 0 28px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-.article-header h1 { font-size: clamp(1.85rem, 3.6vw, 2.55rem); margin: 0 0 12px; line-height: 1.24; }
+.article-header { margin: 0 0 22px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.article-header h1 { font-size: clamp(1.5rem, 2.5vw, 2rem); margin: 0 0 10px; line-height: 1.32; letter-spacing: -.02em; text-wrap: pretty; }
 .meta > span { margin-inline: 5px; }
 .meta > .meta-tags { margin-inline: 0; }
 .meta-tags a { text-decoration: none; }
@@ -499,8 +499,9 @@ main.home-page { width: 100%; }
   .camp-sod i:nth-child(3) { --sample: 70%; }
   .hero--home .camp { width: min(100%, 18.1rem); margin-inline-start: auto; margin-block: -.95rem .45rem; translate: 0; }
   .trail-terrain { mask-image: linear-gradient(180deg, transparent 50%, #000 75%, transparent); }
-  .article-grid, .article-grid:has(.desktop-outline) { padding: 32px 0 56px; }
-  .article-header { margin: 16px 0 24px; padding-bottom: 20px; }
+  .wrap.reading { width: calc(100% - 36px); }
+  .article-grid, .article-grid:has(.desktop-outline) { padding: 24px 0 48px; }
+  .article-header { margin: 0 0 18px; padding-bottom: 14px; }
   .section-intro { padding-top: 32px; }
 
 }

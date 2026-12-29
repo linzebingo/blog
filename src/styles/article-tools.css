@@ -57,12 +57,12 @@
 /* Outline navigation is rendered only on article pages. */
 .desktop-outline {
   position: sticky; top: 32px; align-self: start;
-  font-size: .78rem; padding: 8px 0 0 clamp(28px, 3vw, 48px); max-width: 17.5rem;
+  font-size: .8rem; --outline-inset: clamp(22px, 2.4vw, 36px); padding: 8px 0 0 var(--outline-inset); max-width: 17.5rem;
   opacity: .72; transition: opacity var(--dur-base) var(--ease);
 }
 /* The reading star traces the existing outline rule, not the text itself. */
 .outline-journey {
-  position:absolute; inset-block:13px 5px; inset-inline-start:clamp(28px,3vw,48px);
+  position:absolute; inset-block:13px 5px; inset-inline-start:var(--outline-inset);
   width:0; pointer-events:none; --journey:0%;
 }
 .outline-journey i {
@@ -85,7 +85,7 @@
 .desktop-outline li + li { margin-top: 6px; }
 .mobile-outline li + li { margin-top: 8px; }
 .desktop-outline a, .mobile-outline a { display: block; text-decoration: none; color: var(--muted); overflow-wrap: anywhere; line-height: 1.45; }
-.desktop-outline a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.desktop-outline a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .desktop-outline a:hover, .mobile-outline a:hover { color: var(--accent); }
 .desktop-outline a[aria-current="location"] { color: var(--accent); font-weight: 500; }
 .desktop-outline a[aria-current="location"]::before {
@@ -98,7 +98,7 @@
 @media (max-width: 1160px) {
   .desktop-outline { display: none; }
   .mobile-outline {
-    display: block; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 8px;
+    display: block; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 8px;
     padding: 8px 16px; font-size: .86rem; color: var(--muted); background: var(--panel-soft);
   }
   .mobile-outline summary { cursor: pointer; padding-block: 4px; font-weight: 500; color: var(--ink); }
